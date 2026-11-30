@@ -15,7 +15,7 @@ DESTDIR ?= ../bin
 INCDIR += -I ../libs/build/include
 
 # Library directories...
-LIBDIR += -L ../libs/build/lib
+LIBPATH ?= $(abspath ../libs/build/lib)
 
 # Compiler (gcc, icx, nvc, or clang)...
 COMPILER ?= gcc
@@ -99,6 +99,7 @@ ifeq ($(GPU),1)
 endif
 
 # LDFLAGS...
+LIBDIR += -L $(LIBPATH) -Wl,-rpath,$(LIBPATH)
 LDFLAGS += $(LIBDIR) -lgsl -lgslcblas -lnetcdf -lm
 ifeq ($(STATIC),1)
   LDFLAGS += -lhdf5_hl -lhdf5 -lm -lz -lsz

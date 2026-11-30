@@ -168,7 +168,7 @@ Navigate to the source directory and adjust the `Makefile` as needed:
 
 Pay special attention to the following settings:
 
-* Edit the `LIBDIR` and `INCDIR` paths to point to the directories
+* Edit the `LIBPATH` and `INCDIR` paths to point to the directories
   where the necessary libraries are located on your system.
 
 * By default, the JURASSIC binaries are linked dynamically. If you
