@@ -1986,7 +1986,8 @@ instead of being prepared externally:</p>
 <pre><code class="language-bash">./climatology &lt;ctl&gt; &lt;atm_out&gt; [KEY VALUE ...]
 </code></pre>
 <p>The tool builds pressure, temperature, and trace-gas profiles on the
-time, latitude, and altitude grid given in the control file (or
+time (<code>T0</code>, <code>T1</code>, <code>DT</code>), latitude (<code>CLIM_LAT</code>), and altitude grid
+(<code>CLIM_Z0</code>, <code>CLIM_Z1</code>, <code>CLIM_DZ</code>) given in the control file (or
 overridden via <code>KEY VALUE</code> pairs) and writes the result as a standard
 JURASSIC atmospheric file that can subsequently be used by <code>formod</code>,
 <code>kernel</code>, the retrieval tools, and any other application that reads

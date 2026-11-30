@@ -1925,8 +1925,10 @@ climatological data:</p>
 <pre><code class="language-bash">./climatology run.ctl atm.tab
 </code></pre>
 <ul>
-<li>The time, latitude, and altitude grid comes from the control file or
-  command-line overrides.</li>
+<li><code>T0</code>, <code>T1</code>, and <code>DT</code> set the time grid shared with observation geometry.
+  <code>CLIM_Z0</code>, <code>CLIM_Z1</code>, <code>CLIM_DZ</code>, and <code>CLIM_LAT</code> set the atmospheric grid;
+  <code>CLIM_ZSURF</code> optionally refines it near the surface. These values come
+  from the control file or command-line overrides.</li>
 <li><code>CLIM_FILE</code> selects the built-in climatology (<code>-</code>, the default) or a
   JuMACS netCDF climatology.</li>
 <li>The result is written as a standard JURASSIC atmospheric file.</li>

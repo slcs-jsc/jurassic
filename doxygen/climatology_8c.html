@@ -115,6 +115,7 @@ Functions</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>Prepare atmospheric data file from climatological data. </p>
+<p>The profile grid uses CLIM_Z0, CLIM_Z1, CLIM_DZ, CLIM_LAT, and CLIM_ZSURF; T0, T1, and DT are shared with observation geometry tools. </p>
 
 <p class="definition">Definition in file <a class="el" href="climatology_8c_source.html">climatology.c</a>.</p>
 </div><h2 class="groupheader">Function Documentation</h2>
@@ -137,104 +138,104 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="climatology_8c_source.html#l00039">39</a> of file <a class="el" href="climatology_8c_source.html">climatology.c</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">   41</span>                {</div>
-<div class="line"><span class="lineno">   42</span> </div>
-<div class="line"><span class="lineno">   43</span>  <span class="keyword">static</span> <a class="code hl_struct" href="structatm__t.html">atm_t</a> atm;</div>
-<div class="line"><span class="lineno">   44</span>  <span class="keyword">static</span> <a class="code hl_struct" href="structctl__t.html">ctl_t</a> ctl;</div>
-<div class="line"><span class="lineno">   45</span> </div>
-<div class="line"><span class="lineno">   46</span>  <span class="keywordtype">double</span> clk[<a class="code hl_define" href="jurassic_8h.html#ae5207491b45fa8881c40214d7ac0d214">NCL</a>], sfeps[<a class="code hl_define" href="jurassic_8h.html#ae3c34ac35580d9f179172c9d99940327">NSF</a>];</div>
+<p class="definition">Definition at line <a class="el" href="climatology_8c_source.html#l00041">41</a> of file <a class="el" href="climatology_8c_source.html">climatology.c</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">   43</span>                {</div>
+<div class="line"><span class="lineno">   44</span> </div>
+<div class="line"><span class="lineno">   45</span>  <span class="keyword">static</span> <a class="code hl_struct" href="structatm__t.html">atm_t</a> atm;</div>
+<div class="line"><span class="lineno">   46</span>  <span class="keyword">static</span> <a class="code hl_struct" href="structctl__t.html">ctl_t</a> ctl;</div>
 <div class="line"><span class="lineno">   47</span> </div>
-<div class="line"><span class="lineno">   48</span>  <span class="comment">/* Print usage information... */</span></div>
-<div class="line"><span class="lineno">   49</span>  <a class="code hl_define" href="jurassic_8h.html#a56fe9bff0a1be75aae2da3e593053e2c">USAGE</a>;</div>
-<div class="line"><span class="lineno">   50</span> </div>
-<div class="line"><span class="lineno">   51</span>  <span class="comment">/* Check arguments... */</span></div>
-<div class="line"><span class="lineno">   52</span>  <span class="keywordflow">if</span> (argc &lt; 3)</div>
-<div class="line"><span class="lineno">   53</span>    <a class="code hl_define" href="jurassic_8h.html#a3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Missing or invalid command-line arguments.\n\n&quot;</span></div>
-<div class="line"><span class="lineno">   54</span>           <span class="stringliteral">&quot;Usage: climatology &lt;ctl&gt; &lt;atm&gt; [KEY VALUE ...]\n\n&quot;</span></div>
-<div class="line"><span class="lineno">   55</span>           <span class="stringliteral">&quot;Use -h for full help.&quot;</span>);</div>
-<div class="line"><span class="lineno">   56</span> </div>
-<div class="line"><span class="lineno">   57</span>  <span class="comment">/* Read control parameters... */</span></div>
-<div class="line"><span class="lineno">   58</span>  <a class="code hl_function" href="jurassic_8c.html#a3635d1716488dea37d1176c1fb02675f">read_ctl</a>(argc, argv, &amp;ctl);</div>
-<div class="line"><span class="lineno">   59</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> t0 = <a class="code hl_function" href="jurassic_8c.html#abb6ce9b0361afe11cb23b8ac1e0c7fa3">scan_ctl</a>(argc, argv, <span class="stringliteral">&quot;T0&quot;</span>, -1, <span class="stringliteral">&quot;0&quot;</span>, NULL);</div>
-<div class="line"><span class="lineno">   60</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> t1 = <a class="code hl_function" href="jurassic_8c.html#abb6ce9b0361afe11cb23b8ac1e0c7fa3">scan_ctl</a>(argc, argv, <span class="stringliteral">&quot;T1&quot;</span>, -1, <span class="stringliteral">&quot;0&quot;</span>, NULL);</div>
-<div class="line"><span class="lineno">   61</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> dt = <a class="code hl_function" href="jurassic_8c.html#abb6ce9b0361afe11cb23b8ac1e0c7fa3">scan_ctl</a>(argc, argv, <span class="stringliteral">&quot;DT&quot;</span>, -1, <span class="stringliteral">&quot;1&quot;</span>, NULL);</div>
-<div class="line"><span class="lineno">   62</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> z0 = <a class="code hl_function" href="jurassic_8c.html#abb6ce9b0361afe11cb23b8ac1e0c7fa3">scan_ctl</a>(argc, argv, <span class="stringliteral">&quot;Z0&quot;</span>, -1, <span class="stringliteral">&quot;0&quot;</span>, NULL);</div>
-<div class="line"><span class="lineno">   63</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> z1 = <a class="code hl_function" href="jurassic_8c.html#abb6ce9b0361afe11cb23b8ac1e0c7fa3">scan_ctl</a>(argc, argv, <span class="stringliteral">&quot;Z1&quot;</span>, -1, <span class="stringliteral">&quot;90&quot;</span>, NULL);</div>
-<div class="line"><span class="lineno">   64</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> dz = <a class="code hl_function" href="jurassic_8c.html#abb6ce9b0361afe11cb23b8ac1e0c7fa3">scan_ctl</a>(argc, argv, <span class="stringliteral">&quot;DZ&quot;</span>, -1, <span class="stringliteral">&quot;1&quot;</span>, NULL);</div>
-<div class="line"><span class="lineno">   65</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> lat = <a class="code hl_function" href="jurassic_8c.html#abb6ce9b0361afe11cb23b8ac1e0c7fa3">scan_ctl</a>(argc, argv, <span class="stringliteral">&quot;LAT&quot;</span>, -1, <span class="stringliteral">&quot;0&quot;</span>, NULL);</div>
-<div class="line"><span class="lineno">   66</span>  <span class="keyword">const</span> <span class="keywordtype">int</span> zsurf = (int) <a class="code hl_function" href="jurassic_8c.html#abb6ce9b0361afe11cb23b8ac1e0c7fa3">scan_ctl</a>(argc, argv, <span class="stringliteral">&quot;ZSURF&quot;</span>, -1, <span class="stringliteral">&quot;0&quot;</span>, NULL);</div>
-<div class="line"><span class="lineno">   67</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> clz = <a class="code hl_function" href="jurassic_8c.html#abb6ce9b0361afe11cb23b8ac1e0c7fa3">scan_ctl</a>(argc, argv, <span class="stringliteral">&quot;CLZ&quot;</span>, -1, <span class="stringliteral">&quot;0&quot;</span>, NULL);</div>
-<div class="line"><span class="lineno">   68</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> cldz = <a class="code hl_function" href="jurassic_8c.html#abb6ce9b0361afe11cb23b8ac1e0c7fa3">scan_ctl</a>(argc, argv, <span class="stringliteral">&quot;CLDZ&quot;</span>, -1, <span class="stringliteral">&quot;0&quot;</span>, NULL);</div>
-<div class="line"><span class="lineno">   69</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> icl = 0; icl &lt; ctl.<a class="code hl_variable" href="structctl__t.html#aaca3446ebb40caf6519044b624bc87d5">ncl</a>; icl++)</div>
-<div class="line"><span class="lineno">   70</span>    clk[icl] = <a class="code hl_function" href="jurassic_8c.html#abb6ce9b0361afe11cb23b8ac1e0c7fa3">scan_ctl</a>(argc, argv, <span class="stringliteral">&quot;CLK&quot;</span>, icl, <span class="stringliteral">&quot;0&quot;</span>, NULL);</div>
-<div class="line"><span class="lineno">   71</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> sft = <a class="code hl_function" href="jurassic_8c.html#abb6ce9b0361afe11cb23b8ac1e0c7fa3">scan_ctl</a>(argc, argv, <span class="stringliteral">&quot;SFT&quot;</span>, -1, <span class="stringliteral">&quot;0&quot;</span>, NULL);</div>
-<div class="line"><span class="lineno">   72</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> isf = 0; isf &lt; ctl.<a class="code hl_variable" href="structctl__t.html#adbb746bb71f7a71dffed2bfa519037c3">nsf</a>; isf++)</div>
-<div class="line"><span class="lineno">   73</span>    sfeps[isf] = <a class="code hl_function" href="jurassic_8c.html#abb6ce9b0361afe11cb23b8ac1e0c7fa3">scan_ctl</a>(argc, argv, <span class="stringliteral">&quot;SFEPS&quot;</span>, isf, <span class="stringliteral">&quot;1&quot;</span>, NULL);</div>
-<div class="line"><span class="lineno">   74</span> </div>
-<div class="line"><span class="lineno">   75</span>  <span class="comment">/* Loop over time steps... */</span></div>
-<div class="line"><span class="lineno">   76</span>  <span class="keywordflow">for</span> (<span class="keywordtype">double</span> t = t0; t &lt;= t1 + 0.5 * dt; t += dt) {</div>
-<div class="line"><span class="lineno">   77</span> </div>
-<div class="line"><span class="lineno">   78</span>    <span class="comment">/* Init... */</span></div>
-<div class="line"><span class="lineno">   79</span>    atm.<a class="code hl_variable" href="structatm__t.html#a473366004c7195d5c455373296ee1833">np</a> = 0;</div>
-<div class="line"><span class="lineno">   80</span> </div>
-<div class="line"><span class="lineno">   81</span>    <span class="comment">/* Refine near-surface layer... */</span></div>
-<div class="line"><span class="lineno">   82</span>    <span class="keywordflow">if</span> (zsurf) {</div>
-<div class="line"><span class="lineno">   83</span>      atm.<a class="code hl_variable" href="structatm__t.html#a473366004c7195d5c455373296ee1833">np</a> = 4;</div>
-<div class="line"><span class="lineno">   84</span>      atm.<a class="code hl_variable" href="structatm__t.html#a84dad6b8069641faddf06baad38b82f8">z</a>[0] = z0;</div>
-<div class="line"><span class="lineno">   85</span>      atm.<a class="code hl_variable" href="structatm__t.html#a84dad6b8069641faddf06baad38b82f8">z</a>[1] = z0 + 0.01;</div>
-<div class="line"><span class="lineno">   86</span>      atm.<a class="code hl_variable" href="structatm__t.html#a84dad6b8069641faddf06baad38b82f8">z</a>[2] = z0 + 0.02;</div>
-<div class="line"><span class="lineno">   87</span>      atm.<a class="code hl_variable" href="structatm__t.html#a84dad6b8069641faddf06baad38b82f8">z</a>[3] = z0 + 0.05;</div>
-<div class="line"><span class="lineno">   88</span>      <span class="keywordflow">if</span> (dz &gt; 0.1)</div>
-<div class="line"><span class="lineno">   89</span>        <span class="keywordflow">for</span> (<span class="keywordtype">double</span> z = 0.1; z &lt;= 1.0 + 1e-9; z += 0.1)</div>
-<div class="line"><span class="lineno">   90</span>          atm.<a class="code hl_variable" href="structatm__t.html#a84dad6b8069641faddf06baad38b82f8">z</a>[atm.<a class="code hl_variable" href="structatm__t.html#a473366004c7195d5c455373296ee1833">np</a>++] = z0 + z;</div>
-<div class="line"><span class="lineno">   91</span>      <span class="keywordflow">if</span> (dz &gt; 0.2)</div>
-<div class="line"><span class="lineno">   92</span>        <span class="keywordflow">for</span> (<span class="keywordtype">double</span> z = 1.2; z &lt;= 2.0 + 1e-9; z += 0.2)</div>
-<div class="line"><span class="lineno">   93</span>          atm.<a class="code hl_variable" href="structatm__t.html#a84dad6b8069641faddf06baad38b82f8">z</a>[atm.<a class="code hl_variable" href="structatm__t.html#a473366004c7195d5c455373296ee1833">np</a>++] = z0 + z;</div>
-<div class="line"><span class="lineno">   94</span>      <span class="keywordflow">if</span> (atm.<a class="code hl_variable" href="structatm__t.html#a473366004c7195d5c455373296ee1833">np</a> &gt;= <a class="code hl_define" href="jurassic_8h.html#ab04c88bedc6b2be8ddfe7aa8d3e93f06">NP</a>)</div>
-<div class="line"><span class="lineno">   95</span>        <a class="code hl_define" href="jurassic_8h.html#a3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Too many atmospheric grid points!&quot;</span>);</div>
-<div class="line"><span class="lineno">   96</span>    }</div>
-<div class="line"><span class="lineno">   97</span> </div>
-<div class="line"><span class="lineno">   98</span>    <span class="comment">/* Add heights... */</span></div>
-<div class="line"><span class="lineno">   99</span>    <span class="keywordflow">for</span> (<span class="keywordtype">double</span> z = z0; z &lt;= z1; z += dz)</div>
-<div class="line"><span class="lineno">  100</span>      <span class="keywordflow">if</span> (atm.<a class="code hl_variable" href="structatm__t.html#a473366004c7195d5c455373296ee1833">np</a> == 0 || z &gt; atm.<a class="code hl_variable" href="structatm__t.html#a84dad6b8069641faddf06baad38b82f8">z</a>[atm.<a class="code hl_variable" href="structatm__t.html#a473366004c7195d5c455373296ee1833">np</a> - 1] + 1e-9) {</div>
-<div class="line"><span class="lineno">  101</span>        atm.<a class="code hl_variable" href="structatm__t.html#a84dad6b8069641faddf06baad38b82f8">z</a>[atm.<a class="code hl_variable" href="structatm__t.html#a473366004c7195d5c455373296ee1833">np</a>] = z;</div>
-<div class="line"><span class="lineno">  102</span>        <span class="keywordflow">if</span> ((++atm.<a class="code hl_variable" href="structatm__t.html#a473366004c7195d5c455373296ee1833">np</a>) &gt;= <a class="code hl_define" href="jurassic_8h.html#ab04c88bedc6b2be8ddfe7aa8d3e93f06">NP</a>)</div>
-<div class="line"><span class="lineno">  103</span>          <a class="code hl_define" href="jurassic_8h.html#a3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Too many atmospheric grid points!&quot;</span>);</div>
-<div class="line"><span class="lineno">  104</span>      }</div>
-<div class="line"><span class="lineno">  105</span> </div>
-<div class="line"><span class="lineno">  106</span>    <span class="comment">/* Set time and latitude... */</span></div>
-<div class="line"><span class="lineno">  107</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> ip = 0; ip &lt; atm.<a class="code hl_variable" href="structatm__t.html#a473366004c7195d5c455373296ee1833">np</a>; ip++) {</div>
-<div class="line"><span class="lineno">  108</span>      atm.<a class="code hl_variable" href="structatm__t.html#a05da6b99657d420d7bf4b37a392b048c">time</a>[ip] = t;</div>
-<div class="line"><span class="lineno">  109</span>      atm.<a class="code hl_variable" href="structatm__t.html#a25ef7d304d5cfa54c5af30192620373b">lat</a>[ip] = lat;</div>
-<div class="line"><span class="lineno">  110</span>    }</div>
-<div class="line"><span class="lineno">  111</span>  }</div>
-<div class="line"><span class="lineno">  112</span> </div>
-<div class="line"><span class="lineno">  113</span>  <span class="comment">/* Read JuMACS climatology, if requested... */</span></div>
-<div class="line"><span class="lineno">  114</span>  <a class="code hl_struct" href="structclim__t.html">clim_t</a> *clim = <a class="code hl_function" href="jurassic_8c.html#aee0afe3e4be54f2c889e213f4721938a">read_clim</a>(&amp;ctl);</div>
-<div class="line"><span class="lineno">  115</span> </div>
-<div class="line"><span class="lineno">  116</span>  <span class="comment">/* Interpolate climatological data... */</span></div>
-<div class="line"><span class="lineno">  117</span>  <a class="code hl_function" href="jurassic_8c.html#a3a862315b799d9d7b1af9de34f9b0742">climatology</a>(&amp;ctl, clim, &amp;atm);</div>
-<div class="line"><span class="lineno">  118</span> </div>
-<div class="line"><span class="lineno">  119</span>  <span class="comment">/* Set cloud layer... */</span></div>
-<div class="line"><span class="lineno">  120</span>  atm.<a class="code hl_variable" href="structatm__t.html#a467184c9e87a139e18fa656c565ab8a6">clz</a> = clz;</div>
-<div class="line"><span class="lineno">  121</span>  atm.<a class="code hl_variable" href="structatm__t.html#a49c74ec000bd9884836d6e8ae2b96a3a">cldz</a> = cldz;</div>
-<div class="line"><span class="lineno">  122</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> icl = 0; icl &lt; ctl.<a class="code hl_variable" href="structctl__t.html#aaca3446ebb40caf6519044b624bc87d5">ncl</a>; icl++)</div>
-<div class="line"><span class="lineno">  123</span>    atm.<a class="code hl_variable" href="structatm__t.html#a8c50a0221df51f13b2f07987aab6ab19">clk</a>[icl] = clk[icl];</div>
-<div class="line"><span class="lineno">  124</span> </div>
-<div class="line"><span class="lineno">  125</span>  <span class="comment">/* Set surface layer... */</span></div>
-<div class="line"><span class="lineno">  126</span>  atm.<a class="code hl_variable" href="structatm__t.html#a651f52626605a4dd79dd147ee245014f">sft</a> = sft;</div>
-<div class="line"><span class="lineno">  127</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> isf = 0; isf &lt; ctl.<a class="code hl_variable" href="structctl__t.html#adbb746bb71f7a71dffed2bfa519037c3">nsf</a>; isf++)</div>
-<div class="line"><span class="lineno">  128</span>    atm.<a class="code hl_variable" href="structatm__t.html#a09f5c1a2a0ecac7b481f3ea138b8a750">sfeps</a>[isf] = sfeps[isf];</div>
-<div class="line"><span class="lineno">  129</span> </div>
-<div class="line"><span class="lineno">  130</span>  <span class="comment">/* Write data to disk... */</span></div>
-<div class="line"><span class="lineno">  131</span>  <a class="code hl_function" href="jurassic_8c.html#a19b236d7e6cd812c67f36673f0dbefc3">write_atm</a>(NULL, argv[2], &amp;ctl, &amp;atm, 0);</div>
-<div class="line"><span class="lineno">  132</span> </div>
-<div class="line"><span class="lineno">  133</span>  <span class="comment">/* Free climatology... */</span></div>
-<div class="line"><span class="lineno">  134</span>  free(clim);</div>
-<div class="line"><span class="lineno">  135</span> </div>
-<div class="line"><span class="lineno">  136</span>  <span class="keywordflow">return</span> EXIT_SUCCESS;</div>
-<div class="line"><span class="lineno">  137</span>}</div>
+<div class="line"><span class="lineno">   48</span>  <span class="keywordtype">double</span> clk[<a class="code hl_define" href="jurassic_8h.html#ae5207491b45fa8881c40214d7ac0d214">NCL</a>], sfeps[<a class="code hl_define" href="jurassic_8h.html#ae3c34ac35580d9f179172c9d99940327">NSF</a>];</div>
+<div class="line"><span class="lineno">   49</span> </div>
+<div class="line"><span class="lineno">   50</span>  <span class="comment">/* Print usage information... */</span></div>
+<div class="line"><span class="lineno">   51</span>  <a class="code hl_define" href="jurassic_8h.html#a56fe9bff0a1be75aae2da3e593053e2c">USAGE</a>;</div>
+<div class="line"><span class="lineno">   52</span> </div>
+<div class="line"><span class="lineno">   53</span>  <span class="comment">/* Check arguments... */</span></div>
+<div class="line"><span class="lineno">   54</span>  <span class="keywordflow">if</span> (argc &lt; 3)</div>
+<div class="line"><span class="lineno">   55</span>    <a class="code hl_define" href="jurassic_8h.html#a3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Missing or invalid command-line arguments.\n\n&quot;</span></div>
+<div class="line"><span class="lineno">   56</span>           <span class="stringliteral">&quot;Usage: climatology &lt;ctl&gt; &lt;atm&gt; [KEY VALUE ...]\n\n&quot;</span></div>
+<div class="line"><span class="lineno">   57</span>           <span class="stringliteral">&quot;Use -h for full help.&quot;</span>);</div>
+<div class="line"><span class="lineno">   58</span> </div>
+<div class="line"><span class="lineno">   59</span>  <span class="comment">/* Read control parameters... */</span></div>
+<div class="line"><span class="lineno">   60</span>  <a class="code hl_function" href="jurassic_8c.html#a3635d1716488dea37d1176c1fb02675f">read_ctl</a>(argc, argv, &amp;ctl);</div>
+<div class="line"><span class="lineno">   61</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> t0 = <a class="code hl_function" href="jurassic_8c.html#abb6ce9b0361afe11cb23b8ac1e0c7fa3">scan_ctl</a>(argc, argv, <span class="stringliteral">&quot;T0&quot;</span>, -1, <span class="stringliteral">&quot;0&quot;</span>, NULL);</div>
+<div class="line"><span class="lineno">   62</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> t1 = <a class="code hl_function" href="jurassic_8c.html#abb6ce9b0361afe11cb23b8ac1e0c7fa3">scan_ctl</a>(argc, argv, <span class="stringliteral">&quot;T1&quot;</span>, -1, <span class="stringliteral">&quot;0&quot;</span>, NULL);</div>
+<div class="line"><span class="lineno">   63</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> dt = <a class="code hl_function" href="jurassic_8c.html#abb6ce9b0361afe11cb23b8ac1e0c7fa3">scan_ctl</a>(argc, argv, <span class="stringliteral">&quot;DT&quot;</span>, -1, <span class="stringliteral">&quot;1&quot;</span>, NULL);</div>
+<div class="line"><span class="lineno">   64</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> z0 = <a class="code hl_function" href="jurassic_8c.html#abb6ce9b0361afe11cb23b8ac1e0c7fa3">scan_ctl</a>(argc, argv, <span class="stringliteral">&quot;CLIM_Z0&quot;</span>, -1, <span class="stringliteral">&quot;0&quot;</span>, NULL);</div>
+<div class="line"><span class="lineno">   65</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> z1 = <a class="code hl_function" href="jurassic_8c.html#abb6ce9b0361afe11cb23b8ac1e0c7fa3">scan_ctl</a>(argc, argv, <span class="stringliteral">&quot;CLIM_Z1&quot;</span>, -1, <span class="stringliteral">&quot;90&quot;</span>, NULL);</div>
+<div class="line"><span class="lineno">   66</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> dz = <a class="code hl_function" href="jurassic_8c.html#abb6ce9b0361afe11cb23b8ac1e0c7fa3">scan_ctl</a>(argc, argv, <span class="stringliteral">&quot;CLIM_DZ&quot;</span>, -1, <span class="stringliteral">&quot;1&quot;</span>, NULL);</div>
+<div class="line"><span class="lineno">   67</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> lat = <a class="code hl_function" href="jurassic_8c.html#abb6ce9b0361afe11cb23b8ac1e0c7fa3">scan_ctl</a>(argc, argv, <span class="stringliteral">&quot;CLIM_LAT&quot;</span>, -1, <span class="stringliteral">&quot;0&quot;</span>, NULL);</div>
+<div class="line"><span class="lineno">   68</span>  <span class="keyword">const</span> <span class="keywordtype">int</span> zsurf = (int) <a class="code hl_function" href="jurassic_8c.html#abb6ce9b0361afe11cb23b8ac1e0c7fa3">scan_ctl</a>(argc, argv, <span class="stringliteral">&quot;CLIM_ZSURF&quot;</span>, -1, <span class="stringliteral">&quot;0&quot;</span>, NULL);</div>
+<div class="line"><span class="lineno">   69</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> clz = <a class="code hl_function" href="jurassic_8c.html#abb6ce9b0361afe11cb23b8ac1e0c7fa3">scan_ctl</a>(argc, argv, <span class="stringliteral">&quot;CLZ&quot;</span>, -1, <span class="stringliteral">&quot;0&quot;</span>, NULL);</div>
+<div class="line"><span class="lineno">   70</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> cldz = <a class="code hl_function" href="jurassic_8c.html#abb6ce9b0361afe11cb23b8ac1e0c7fa3">scan_ctl</a>(argc, argv, <span class="stringliteral">&quot;CLDZ&quot;</span>, -1, <span class="stringliteral">&quot;0&quot;</span>, NULL);</div>
+<div class="line"><span class="lineno">   71</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> icl = 0; icl &lt; ctl.<a class="code hl_variable" href="structctl__t.html#aaca3446ebb40caf6519044b624bc87d5">ncl</a>; icl++)</div>
+<div class="line"><span class="lineno">   72</span>    clk[icl] = <a class="code hl_function" href="jurassic_8c.html#abb6ce9b0361afe11cb23b8ac1e0c7fa3">scan_ctl</a>(argc, argv, <span class="stringliteral">&quot;CLK&quot;</span>, icl, <span class="stringliteral">&quot;0&quot;</span>, NULL);</div>
+<div class="line"><span class="lineno">   73</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> sft = <a class="code hl_function" href="jurassic_8c.html#abb6ce9b0361afe11cb23b8ac1e0c7fa3">scan_ctl</a>(argc, argv, <span class="stringliteral">&quot;SFT&quot;</span>, -1, <span class="stringliteral">&quot;0&quot;</span>, NULL);</div>
+<div class="line"><span class="lineno">   74</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> isf = 0; isf &lt; ctl.<a class="code hl_variable" href="structctl__t.html#adbb746bb71f7a71dffed2bfa519037c3">nsf</a>; isf++)</div>
+<div class="line"><span class="lineno">   75</span>    sfeps[isf] = <a class="code hl_function" href="jurassic_8c.html#abb6ce9b0361afe11cb23b8ac1e0c7fa3">scan_ctl</a>(argc, argv, <span class="stringliteral">&quot;SFEPS&quot;</span>, isf, <span class="stringliteral">&quot;1&quot;</span>, NULL);</div>
+<div class="line"><span class="lineno">   76</span> </div>
+<div class="line"><span class="lineno">   77</span>  <span class="comment">/* Loop over time steps... */</span></div>
+<div class="line"><span class="lineno">   78</span>  <span class="keywordflow">for</span> (<span class="keywordtype">double</span> t = t0; t &lt;= t1 + 0.5 * dt; t += dt) {</div>
+<div class="line"><span class="lineno">   79</span> </div>
+<div class="line"><span class="lineno">   80</span>    <span class="comment">/* Init... */</span></div>
+<div class="line"><span class="lineno">   81</span>    atm.<a class="code hl_variable" href="structatm__t.html#a473366004c7195d5c455373296ee1833">np</a> = 0;</div>
+<div class="line"><span class="lineno">   82</span> </div>
+<div class="line"><span class="lineno">   83</span>    <span class="comment">/* Refine near-surface layer... */</span></div>
+<div class="line"><span class="lineno">   84</span>    <span class="keywordflow">if</span> (zsurf) {</div>
+<div class="line"><span class="lineno">   85</span>      atm.<a class="code hl_variable" href="structatm__t.html#a473366004c7195d5c455373296ee1833">np</a> = 4;</div>
+<div class="line"><span class="lineno">   86</span>      atm.<a class="code hl_variable" href="structatm__t.html#a84dad6b8069641faddf06baad38b82f8">z</a>[0] = z0;</div>
+<div class="line"><span class="lineno">   87</span>      atm.<a class="code hl_variable" href="structatm__t.html#a84dad6b8069641faddf06baad38b82f8">z</a>[1] = z0 + 0.01;</div>
+<div class="line"><span class="lineno">   88</span>      atm.<a class="code hl_variable" href="structatm__t.html#a84dad6b8069641faddf06baad38b82f8">z</a>[2] = z0 + 0.02;</div>
+<div class="line"><span class="lineno">   89</span>      atm.<a class="code hl_variable" href="structatm__t.html#a84dad6b8069641faddf06baad38b82f8">z</a>[3] = z0 + 0.05;</div>
+<div class="line"><span class="lineno">   90</span>      <span class="keywordflow">if</span> (dz &gt; 0.1)</div>
+<div class="line"><span class="lineno">   91</span>        <span class="keywordflow">for</span> (<span class="keywordtype">double</span> z = 0.1; z &lt;= 1.0 + 1e-9; z += 0.1)</div>
+<div class="line"><span class="lineno">   92</span>          atm.<a class="code hl_variable" href="structatm__t.html#a84dad6b8069641faddf06baad38b82f8">z</a>[atm.<a class="code hl_variable" href="structatm__t.html#a473366004c7195d5c455373296ee1833">np</a>++] = z0 + z;</div>
+<div class="line"><span class="lineno">   93</span>      <span class="keywordflow">if</span> (dz &gt; 0.2)</div>
+<div class="line"><span class="lineno">   94</span>        <span class="keywordflow">for</span> (<span class="keywordtype">double</span> z = 1.2; z &lt;= 2.0 + 1e-9; z += 0.2)</div>
+<div class="line"><span class="lineno">   95</span>          atm.<a class="code hl_variable" href="structatm__t.html#a84dad6b8069641faddf06baad38b82f8">z</a>[atm.<a class="code hl_variable" href="structatm__t.html#a473366004c7195d5c455373296ee1833">np</a>++] = z0 + z;</div>
+<div class="line"><span class="lineno">   96</span>      <span class="keywordflow">if</span> (atm.<a class="code hl_variable" href="structatm__t.html#a473366004c7195d5c455373296ee1833">np</a> &gt;= <a class="code hl_define" href="jurassic_8h.html#ab04c88bedc6b2be8ddfe7aa8d3e93f06">NP</a>)</div>
+<div class="line"><span class="lineno">   97</span>        <a class="code hl_define" href="jurassic_8h.html#a3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Too many atmospheric grid points!&quot;</span>);</div>
+<div class="line"><span class="lineno">   98</span>    }</div>
+<div class="line"><span class="lineno">   99</span> </div>
+<div class="line"><span class="lineno">  100</span>    <span class="comment">/* Add heights... */</span></div>
+<div class="line"><span class="lineno">  101</span>    <span class="keywordflow">for</span> (<span class="keywordtype">double</span> z = z0; z &lt;= z1; z += dz)</div>
+<div class="line"><span class="lineno">  102</span>      <span class="keywordflow">if</span> (atm.<a class="code hl_variable" href="structatm__t.html#a473366004c7195d5c455373296ee1833">np</a> == 0 || z &gt; atm.<a class="code hl_variable" href="structatm__t.html#a84dad6b8069641faddf06baad38b82f8">z</a>[atm.<a class="code hl_variable" href="structatm__t.html#a473366004c7195d5c455373296ee1833">np</a> - 1] + 1e-9) {</div>
+<div class="line"><span class="lineno">  103</span>        atm.<a class="code hl_variable" href="structatm__t.html#a84dad6b8069641faddf06baad38b82f8">z</a>[atm.<a class="code hl_variable" href="structatm__t.html#a473366004c7195d5c455373296ee1833">np</a>] = z;</div>
+<div class="line"><span class="lineno">  104</span>        <span class="keywordflow">if</span> ((++atm.<a class="code hl_variable" href="structatm__t.html#a473366004c7195d5c455373296ee1833">np</a>) &gt;= <a class="code hl_define" href="jurassic_8h.html#ab04c88bedc6b2be8ddfe7aa8d3e93f06">NP</a>)</div>
+<div class="line"><span class="lineno">  105</span>          <a class="code hl_define" href="jurassic_8h.html#a3e0ae69dee4a8bb2e616526b5ebe6875">ERRMSG</a>(<span class="stringliteral">&quot;Too many atmospheric grid points!&quot;</span>);</div>
+<div class="line"><span class="lineno">  106</span>      }</div>
+<div class="line"><span class="lineno">  107</span> </div>
+<div class="line"><span class="lineno">  108</span>    <span class="comment">/* Set time and latitude... */</span></div>
+<div class="line"><span class="lineno">  109</span>    <span class="keywordflow">for</span> (<span class="keywordtype">int</span> ip = 0; ip &lt; atm.<a class="code hl_variable" href="structatm__t.html#a473366004c7195d5c455373296ee1833">np</a>; ip++) {</div>
+<div class="line"><span class="lineno">  110</span>      atm.<a class="code hl_variable" href="structatm__t.html#a05da6b99657d420d7bf4b37a392b048c">time</a>[ip] = t;</div>
+<div class="line"><span class="lineno">  111</span>      atm.<a class="code hl_variable" href="structatm__t.html#a25ef7d304d5cfa54c5af30192620373b">lat</a>[ip] = lat;</div>
+<div class="line"><span class="lineno">  112</span>    }</div>
+<div class="line"><span class="lineno">  113</span>  }</div>
+<div class="line"><span class="lineno">  114</span> </div>
+<div class="line"><span class="lineno">  115</span>  <span class="comment">/* Read JuMACS climatology, if requested... */</span></div>
+<div class="line"><span class="lineno">  116</span>  <a class="code hl_struct" href="structclim__t.html">clim_t</a> *clim = <a class="code hl_function" href="jurassic_8c.html#aee0afe3e4be54f2c889e213f4721938a">read_clim</a>(&amp;ctl);</div>
+<div class="line"><span class="lineno">  117</span> </div>
+<div class="line"><span class="lineno">  118</span>  <span class="comment">/* Interpolate climatological data... */</span></div>
+<div class="line"><span class="lineno">  119</span>  <a class="code hl_function" href="jurassic_8c.html#a3a862315b799d9d7b1af9de34f9b0742">climatology</a>(&amp;ctl, clim, &amp;atm);</div>
+<div class="line"><span class="lineno">  120</span> </div>
+<div class="line"><span class="lineno">  121</span>  <span class="comment">/* Set cloud layer... */</span></div>
+<div class="line"><span class="lineno">  122</span>  atm.<a class="code hl_variable" href="structatm__t.html#a467184c9e87a139e18fa656c565ab8a6">clz</a> = clz;</div>
+<div class="line"><span class="lineno">  123</span>  atm.<a class="code hl_variable" href="structatm__t.html#a49c74ec000bd9884836d6e8ae2b96a3a">cldz</a> = cldz;</div>
+<div class="line"><span class="lineno">  124</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> icl = 0; icl &lt; ctl.<a class="code hl_variable" href="structctl__t.html#aaca3446ebb40caf6519044b624bc87d5">ncl</a>; icl++)</div>
+<div class="line"><span class="lineno">  125</span>    atm.<a class="code hl_variable" href="structatm__t.html#a8c50a0221df51f13b2f07987aab6ab19">clk</a>[icl] = clk[icl];</div>
+<div class="line"><span class="lineno">  126</span> </div>
+<div class="line"><span class="lineno">  127</span>  <span class="comment">/* Set surface layer... */</span></div>
+<div class="line"><span class="lineno">  128</span>  atm.<a class="code hl_variable" href="structatm__t.html#a651f52626605a4dd79dd147ee245014f">sft</a> = sft;</div>
+<div class="line"><span class="lineno">  129</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> isf = 0; isf &lt; ctl.<a class="code hl_variable" href="structctl__t.html#adbb746bb71f7a71dffed2bfa519037c3">nsf</a>; isf++)</div>
+<div class="line"><span class="lineno">  130</span>    atm.<a class="code hl_variable" href="structatm__t.html#a09f5c1a2a0ecac7b481f3ea138b8a750">sfeps</a>[isf] = sfeps[isf];</div>
+<div class="line"><span class="lineno">  131</span> </div>
+<div class="line"><span class="lineno">  132</span>  <span class="comment">/* Write data to disk... */</span></div>
+<div class="line"><span class="lineno">  133</span>  <a class="code hl_function" href="jurassic_8c.html#a19b236d7e6cd812c67f36673f0dbefc3">write_atm</a>(NULL, argv[2], &amp;ctl, &amp;atm, 0);</div>
+<div class="line"><span class="lineno">  134</span> </div>
+<div class="line"><span class="lineno">  135</span>  <span class="comment">/* Free climatology... */</span></div>
+<div class="line"><span class="lineno">  136</span>  free(clim);</div>
+<div class="line"><span class="lineno">  137</span> </div>
+<div class="line"><span class="lineno">  138</span>  <span class="keywordflow">return</span> EXIT_SUCCESS;</div>
+<div class="line"><span class="lineno">  139</span>}</div>
 <div class="ttc" id="ajurassic_8c_html_a19b236d7e6cd812c67f36673f0dbefc3"><div class="ttname"><a href="jurassic_8c.html#a19b236d7e6cd812c67f36673f0dbefc3">write_atm</a></div><div class="ttdeci">void write_atm(const char *dirname, const char *filename, const ctl_t *ctl, const atm_t *atm, int profile)</div><div class="ttdoc">Write atmospheric data to a file.</div><div class="ttdef"><b>Definition</b> <a href="jurassic_8c_source.html#l08212">jurassic.c:8212</a></div></div>
 <div class="ttc" id="ajurassic_8c_html_a3635d1716488dea37d1176c1fb02675f"><div class="ttname"><a href="jurassic_8c.html#a3635d1716488dea37d1176c1fb02675f">read_ctl</a></div><div class="ttdeci">void read_ctl(int argc, char *argv[], ctl_t *ctl)</div><div class="ttdoc">Read model control parameters from command-line and configuration input.</div><div class="ttdef"><b>Definition</b> <a href="jurassic_8c_source.html#l06421">jurassic.c:6421</a></div></div>
 <div class="ttc" id="ajurassic_8c_html_a3a862315b799d9d7b1af9de34f9b0742"><div class="ttname"><a href="jurassic_8c.html#a3a862315b799d9d7b1af9de34f9b0742">climatology</a></div><div class="ttdeci">void climatology(const ctl_t *ctl, const clim_t *clim, atm_t *atm)</div><div class="ttdoc">Initializes atmospheric climatology profiles.</div><div class="ttdef"><b>Definition</b> <a href="jurassic_8c_source.html#l00217">jurassic.c:217</a></div></div>
@@ -305,7 +306,7 @@ Here is the call graph for this function:</div>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Mon Nov 23 2026 22:05:26 for JURASSIC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.12.0
+Generated on Mon Nov 30 2026 11:32:52 for JURASSIC by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.12.0
 </small></address>
 </div><!-- doc-content -->
 </body>

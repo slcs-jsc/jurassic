@@ -2026,12 +2026,27 @@ selectors in each control file or command-line override.</p>
 </div>
 <h3 id="climatology">Climatology</h3>
 <ul>
+<li><code>T0</code>, <code>T1</code>, <code>DT</code> <em>(defaults: <code>0</code>, <code>0</code>, <code>1</code>)</em>
+  Time range and spacing, shared with the observation geometry tools.</li>
+<li><code>CLIM_Z0</code>, <code>CLIM_Z1</code>, <code>CLIM_DZ</code> <em>(defaults: <code>0</code>, <code>90</code>, <code>1</code> km)</em>
+  Atmospheric altitude range and spacing for <code>climatology</code>.</li>
+<li><code>CLIM_LAT</code> <em>(default: <code>0</code> degrees)</em>
+  Latitude of the atmospheric profile.</li>
+<li><code>CLIM_ZSURF</code> <em>(default: <code>0</code>)</em>
+  Refine the near-surface altitude grid when set.</li>
 <li><code>CLIM_FILE</code> <em>(default: <code>-</code>)</em><br />
   Climatological data source for the <code>climatology</code> tool. <code>-</code> uses the
   built-in JURASSIC climatology. A JuMACS netCDF file provides model
   pressure, temperature, and mapped trace gases from JuMACS, while
   quantities not supplied by JuMACS retain built-in behavior.</li>
 </ul>
+<div class="admonition warning">
+<p class="admonition-title">Backward-incompatible control names</p>
+<p><code>climatology</code> no longer reads <code>Z0</code>, <code>Z1</code>, <code>DZ</code>, <code>LAT</code>, or <code>ZSURF</code>.
+Use the <code>CLIM_</code> names above for atmospheric settings. Geometry tools
+still use <code>Z0</code>, <code>Z1</code>, and <code>DZ</code> for observation heights. There are no
+aliases for the old climatology names.</p>
+</div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>JuMACS products are monthly zonal-mean climatologies, and the
