@@ -12,6 +12,10 @@ def main():
     parser.add_argument("--serve", choices=["waitress", "flask"], default="waitress")
     args = parser.parse_args()
     app = create_app()
+    host = f"[{args.host}]" if ":" in args.host else args.host
+    print(f"Starting JURASSIC Web Runner ({args.serve.capitalize()})\n"
+          f"Open http://{host}:{args.port} in your browser.\n"
+          "Press Ctrl+C to stop the server.", flush=True)
     if args.serve == "waitress":
         from waitress import serve
         serve(app, host=args.host, port=args.port, threads=4)

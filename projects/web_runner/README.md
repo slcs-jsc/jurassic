@@ -4,33 +4,28 @@ A locally runnable Flask GUI for the upstream [JURASSIC](https://github.com/slcs
 
 ## Location and safety
 
-Expected location: `~/jurassic/src/web-runner/`. The web runner is an independent Python package. It does **not** change JURASSIC's C sources, example `.ctl` files, or reference results. Runtime files and SQLite data are stored in `web-runner/instance/` (Git-ignored).
+Location in this checkout: `projects/web_runner/`. The web runner is an independent Python package. It does **not** change JURASSIC's C sources, example `.ctl` files, or reference results. Runtime files and SQLite data are stored in `projects/web_runner/instance/` (Git-ignored).
 
 ## Installation
 
-See accompanying `install_jurassic_web_runner.sh`. It safely extracts the ZIP under `~/jurassic/src/web-runner/`, creates `.venv`, and uses pip to install this project and developer tools.
+Python 3.10 or newer with `venv` and `pip` support is required. The installer creates a local `.venv` and installs the package and development dependencies from `pyproject.toml`. It is safe to run again to update the installation. The first install needs access to the configured Python package index.
 
-Start it:
-
-```bash
-cd ~/jurassic/src/web-runner
-./start.sh
-# Open http://127.0.0.1:5000
-```
-
-If your Python installation lacks venv support:
+From the JURASSIC checkout root:
 
 ```bash
-sudo apt install python3-venv python3-pip
-```
-
-Dependencies require network access to the configured package index on first install. The Plotly JavaScript asset is bundled locally and does not need a CDN. The matplotlib backend is headless (`Agg`).
-
-To validate Python code:
-
-```bash
+cd projects/web_runner
+./install.sh
 ./check.sh
+./start.sh
 ```
+
+`./check.sh` runs the Python test suite. `./start.sh` prints the configured address and runs the server in the foreground; press Ctrl+C to stop it. The Plotly JavaScript asset is bundled locally and does not need a CDN. The matplotlib backend is headless (`Agg`).
+
+## Prerequisites for simulations
+
+The web interface can start without the scientific executables, but simulations require a JURASSIC checkout at `JURASSIC_ROOT` (the repository root by default) with compiled `src/climatology`, `src/formod`, and the selected geometry executable (`src/nadir`, `src/limb`, or `src/zenith`). Runs with the kernel option also require `src/kernel`. Build these from the checkout root with `cd src && make -j`. The runner reads the matching `projects/examples/<geometry>/<geometry>.ctl` control file.
+
+The dataset manager discovers bundled lookup tables in `tests/data/` under `JURASSIC_ROOT`, plus compatible datasets uploaded through the interface. A selected channel needs a nonempty `<family>_<channel>.filt` filter and numerical `<family>_<channel>_<gas>.tab` lookup data for at least one selected gas. Partial gas/channel coverage is warned about; provide scientifically valid tables for every selected combination to run a complete simulation. The runner sets `TBLBASE` to that dataset's file prefix; installing the Python package does not generate lookup tables. Without an uploaded atmosphere, the runner uses `src/climatology` to create one.
 
 ## User interface
 
@@ -82,7 +77,7 @@ This is a feature-rich **local working version**, not a production-hardened publ
 ## Configuration and environment
 
 - `JURASSIC_ROOT`: path to upstream checkout (normally derived automatically)
-- `JURASSIC_WEB_INSTANCE`: private state directory (default: `web-runner/instance`)
+- `JURASSIC_WEB_INSTANCE`: private state directory (default: `projects/web_runner/instance`)
 - `JURASSIC_WEB_HOST`: address to bind (default `127.0.0.1`)
 - `JURASSIC_WEB_PORT`: listening port (default `5000`)
 - `JURASSIC_WEB_TIMEOUT`: per-stage time limit in seconds (default `180`)
