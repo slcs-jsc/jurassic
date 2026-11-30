@@ -195,11 +195,25 @@ Enable/disable built-in continuum contributions (interpreted as on/off switches)
 
 ### Climatology
 
+- `T0`, `T1`, `DT` *(defaults: `0`, `0`, `1`)*
+  Time range and spacing, shared with the observation geometry tools.
+- `CLIM_Z0`, `CLIM_Z1`, `CLIM_DZ` *(defaults: `0`, `90`, `1` km)*
+  Atmospheric altitude range and spacing for `climatology`.
+- `CLIM_LAT` *(default: `0` degrees)*
+  Latitude of the atmospheric profile.
+- `CLIM_ZSURF` *(default: `0`)*
+  Refine the near-surface altitude grid when set.
 - `CLIM_FILE` *(default: `-`)*  
   Climatological data source for the `climatology` tool. `-` uses the
   built-in JURASSIC climatology. A JuMACS netCDF file provides model
   pressure, temperature, and mapped trace gases from JuMACS, while
   quantities not supplied by JuMACS retain built-in behavior.
+
+!!! warning "Backward-incompatible control names"
+    `climatology` no longer reads `Z0`, `Z1`, `DZ`, `LAT`, or `ZSURF`.
+    Use the `CLIM_` names above for atmospheric settings. Geometry tools
+    still use `Z0`, `Z1`, and `DZ` for observation heights. There are no
+    aliases for the old climatology names.
 
 !!! note
     JuMACS products are monthly zonal-mean climatologies, and the

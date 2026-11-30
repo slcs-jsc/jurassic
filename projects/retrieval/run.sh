@@ -23,7 +23,7 @@ printf '%s\n' 'work/case' > work/dirlist.txt
 start=$SECONDS
 
 # Generate the climatological a priori.
-../../src/climatology retrieval.ctl work/case/atm_apr.tab Z0 1 Z1 71 DZ 2 > work/climatology.log 2>&1
+../../src/climatology retrieval.ctl work/case/atm_apr.tab CLIM_Z0 1 CLIM_Z1 71 CLIM_DZ 2 > work/climatology.log 2>&1
 
 # Apply deterministic Gaussian anomalies to make the synthetic truth.
 python3 perturb.py work/case/atm_apr.tab work/case/atm_truth.tab

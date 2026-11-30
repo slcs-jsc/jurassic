@@ -205,8 +205,10 @@ climatological data:
 ./climatology run.ctl atm.tab
 ```
 
-- The time, latitude, and altitude grid comes from the control file or
-  command-line overrides.
+- `T0`, `T1`, and `DT` set the time grid shared with observation geometry.
+  `CLIM_Z0`, `CLIM_Z1`, `CLIM_DZ`, and `CLIM_LAT` set the atmospheric grid;
+  `CLIM_ZSURF` optionally refines it near the surface. These values come
+  from the control file or command-line overrides.
 - `CLIM_FILE` selects the built-in climatology (`-`, the default) or a
   JuMACS netCDF climatology.
 - The result is written as a standard JURASSIC atmospheric file.

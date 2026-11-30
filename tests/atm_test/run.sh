@@ -17,7 +17,7 @@ rm -rf data && mkdir -p data
 $jurassic/climatology atm.ctl data/atm.tab
 
 # Test interpolation...
-$jurassic/climatology atm.ctl data/atm_3km.tab DZ 3
+$jurassic/climatology atm.ctl data/atm_3km.tab CLIM_DZ 3
 $jurassic/interpolate atm.ctl data/atm_3km.tab data/atm.tab data/atm_intpol.tab
 
 # Test hydrostatic build up...

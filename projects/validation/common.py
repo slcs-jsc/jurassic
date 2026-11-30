@@ -313,7 +313,7 @@ def main():
             ctl.write_text("\n".join(lines) + "\n")
             atm, obs = chunk / "atm.tab", chunk / "obs.nc"
             climate_command = [str(bins["climatology"]), str(ctl), str(atm),
-                               "Z0", "0", "Z1", "90", "DZ", "1", "ZSURF", "1"]
+                               "CLIM_Z0", "0", "CLIM_Z1", "90", "CLIM_DZ", "1", "CLIM_ZSURF", "1"]
             run(climate_command, chunk, chunk / "climatology.log", env)
             if geometry == "limb":
                 # Z0/Z1 set geometric tangent heights. Both forward models use

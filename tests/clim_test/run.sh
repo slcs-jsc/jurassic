@@ -16,87 +16,87 @@ rm -rf data && mkdir -p data
 
 # Reference profiles using the JuMACS climatology...
 $jurassic/climatology jumacs.ctl data/jan45.tab \
-    T0 0 T1 0 DT 1 Z0 0 Z1 90 DZ 10 LAT 45 CLIM_FILE $clim
+    T0 0 T1 0 DT 1 CLIM_Z0 0 CLIM_Z1 90 CLIM_DZ 10 CLIM_LAT 45 CLIM_FILE $clim
 $jurassic/climatology jumacs.ctl data/jul45.tab \
-    T0 15724800 T1 15724800 DT 1 Z0 0 Z1 90 DZ 10 LAT 45 CLIM_FILE $clim
+    T0 15724800 T1 15724800 DT 1 CLIM_Z0 0 CLIM_Z1 90 CLIM_DZ 10 CLIM_LAT 45 CLIM_FILE $clim
 $jurassic/climatology jumacs.ctl data/jan_south.tab \
-    T0 0 T1 0 DT 1 Z0 0 Z1 90 DZ 10 LAT -45 CLIM_FILE $clim
+    T0 0 T1 0 DT 1 CLIM_Z0 0 CLIM_Z1 90 CLIM_DZ 10 CLIM_LAT -45 CLIM_FILE $clim
 $jurassic/climatology jumacs.ctl data/feb29.tab \
-    T0 383788800 T1 383788800 DT 1 Z0 0 Z1 75 DZ 15 LAT 45 CLIM_FILE $clim
+    T0 383788800 T1 383788800 DT 1 CLIM_Z0 0 CLIM_Z1 75 CLIM_DZ 15 CLIM_LAT 45 CLIM_FILE $clim
 
 # December branch (past the December center) and negative time...
 $jurassic/climatology jumacs.ctl data/dec.tab \
-    T0 30758400 T1 30758400 DT 1 Z0 0 Z1 90 DZ 10 LAT 45 CLIM_FILE $clim
+    T0 30758400 T1 30758400 DT 1 CLIM_Z0 0 CLIM_Z1 90 CLIM_DZ 10 CLIM_LAT 45 CLIM_FILE $clim
 $jurassic/climatology jumacs.ctl data/neg.tab \
-    T0 -600 T1 -600 DT 1 Z0 0 Z1 90 DZ 10 LAT 45 CLIM_FILE $clim
+    T0 -600 T1 -600 DT 1 CLIM_Z0 0 CLIM_Z1 90 CLIM_DZ 10 CLIM_LAT 45 CLIM_FILE $clim
 
 # Same phases as the December and negative-time tests one year later...
 $jurassic/climatology jumacs.ctl data/dec2.tab \
-    T0 62316000 T1 62316000 DT 1 Z0 0 Z1 90 DZ 10 LAT 45 CLIM_FILE $clim
+    T0 62316000 T1 62316000 DT 1 CLIM_Z0 0 CLIM_Z1 90 CLIM_DZ 10 CLIM_LAT 45 CLIM_FILE $clim
 $jurassic/climatology jumacs.ctl data/neg2.tab \
-    T0 31557000 T1 31557000 DT 1 Z0 0 Z1 90 DZ 10 LAT 45 CLIM_FILE $clim
+    T0 31557000 T1 31557000 DT 1 CLIM_Z0 0 CLIM_Z1 90 CLIM_DZ 10 CLIM_LAT 45 CLIM_FILE $clim
 
 # Built-in climatology for the special and unmapped species...
 $jurassic/climatology jumacs.ctl data/legacy.tab \
-    T0 0 T1 0 DT 1 Z0 0 Z1 90 DZ 10 LAT 45 CLIM_FILE -
+    T0 0 T1 0 DT 1 CLIM_Z0 0 CLIM_Z1 90 CLIM_DZ 10 CLIM_LAT 45 CLIM_FILE -
 
-# Polar clamp: LAT 89 must behave like the grid edge LAT 87.5...
+# Polar clamp: CLIM_LAT 89 must behave like the grid edge CLIM_LAT 87.5...
 $jurassic/climatology jumacs.ctl data/polar89.tab \
-    T0 0 T1 0 DT 1 Z0 0 Z1 90 DZ 10 LAT 89 CLIM_FILE $clim
+    T0 0 T1 0 DT 1 CLIM_Z0 0 CLIM_Z1 90 CLIM_DZ 10 CLIM_LAT 89 CLIM_FILE $clim
 $jurassic/climatology jumacs.ctl data/polar875.tab \
-    T0 0 T1 0 DT 1 Z0 0 Z1 90 DZ 10 LAT 87.5 CLIM_FILE $clim
+    T0 0 T1 0 DT 1 CLIM_Z0 0 CLIM_Z1 90 CLIM_DZ 10 CLIM_LAT 87.5 CLIM_FILE $clim
 
 # Smooth transition to the built-in climatology above the JuMACS top...
 $jurassic/climatology jumacs.ctl data/trans_jul.tab \
-    T0 15724800 T1 15724800 DT 1 Z0 70 Z1 100 DZ 1 LAT 45 CLIM_FILE $clim
+    T0 15724800 T1 15724800 DT 1 CLIM_Z0 70 CLIM_Z1 100 CLIM_DZ 1 CLIM_LAT 45 CLIM_FILE $clim
 $jurassic/climatology jumacs.ctl data/legacy_jul.tab \
-    T0 15724800 T1 15724800 DT 1 Z0 70 Z1 100 DZ 1 LAT 45 CLIM_FILE -
+    T0 15724800 T1 15724800 DT 1 CLIM_Z0 70 CLIM_Z1 100 CLIM_DZ 1 CLIM_LAT 45 CLIM_FILE -
 
 # Same position in the climatological year across common and leap years...
 $jurassic/climatology jumacs.ctl data/ny2010.tab \
-    T0 315619200 T1 315619200 DT 1 Z0 0 Z1 75 DZ 15 LAT 45 CLIM_FILE $clim
+    T0 315619200 T1 315619200 DT 1 CLIM_Z0 0 CLIM_Z1 75 CLIM_DZ 15 CLIM_LAT 45 CLIM_FILE $clim
 $jurassic/climatology jumacs.ctl data/ny2012.tab \
-    T0 378734400 T1 378734400 DT 1 Z0 0 Z1 75 DZ 15 LAT 45 CLIM_FILE $clim
+    T0 378734400 T1 378734400 DT 1 CLIM_Z0 0 CLIM_Z1 75 CLIM_DZ 15 CLIM_LAT 45 CLIM_FILE $clim
 $jurassic/climatology jumacs.ctl data/mar2010.tab \
-    T0 320716800 T1 320716800 DT 1 Z0 0 Z1 75 DZ 15 LAT 45 CLIM_FILE $clim
+    T0 320716800 T1 320716800 DT 1 CLIM_Z0 0 CLIM_Z1 75 CLIM_DZ 15 CLIM_LAT 45 CLIM_FILE $clim
 $jurassic/climatology jumacs.ctl data/mar2012.tab \
-    T0 383832000 T1 383832000 DT 1 Z0 0 Z1 75 DZ 15 LAT 45 CLIM_FILE $clim
+    T0 383832000 T1 383832000 DT 1 CLIM_Z0 0 CLIM_Z1 75 CLIM_DZ 15 CLIM_LAT 45 CLIM_FILE $clim
 
 # Same climatological phase in the very first year...
 $jurassic/climatology jumacs.ctl data/phase.tab \
-    T0 43200 T1 43200 DT 1 Z0 0 Z1 75 DZ 15 LAT 45 CLIM_FILE $clim
+    T0 43200 T1 43200 DT 1 CLIM_Z0 0 CLIM_Z1 75 CLIM_DZ 15 CLIM_LAT 45 CLIM_FILE $clim
 
 # Nontrivial species name aliases (F11, F12, F22, H2CO, N2O5, O3,
 # HOCl, ClONO2)...
 $jurassic/climatology alias.ctl data/alias.tab \
-    T0 0 T1 0 DT 1 Z0 0 Z1 90 DZ 10 LAT 45 CLIM_FILE $clim
+    T0 0 T1 0 DT 1 CLIM_Z0 0 CLIM_Z1 90 CLIM_DZ 10 CLIM_LAT 45 CLIM_FILE $clim
 $jurassic/climatology alias.ctl data/alias_legacy.tab \
-    T0 0 T1 0 DT 1 Z0 0 Z1 90 DZ 10 LAT 45 CLIM_FILE -
+    T0 0 T1 0 DT 1 CLIM_Z0 0 CLIM_Z1 90 CLIM_DZ 10 CLIM_LAT 45 CLIM_FILE -
 
 # Transition profile for the alias species, with built-in reference...
 $jurassic/climatology alias.ctl data/alias_trans_jul.tab \
-    T0 15724800 T1 15724800 DT 1 Z0 70 Z1 100 DZ 1 LAT 45 CLIM_FILE $clim
+    T0 15724800 T1 15724800 DT 1 CLIM_Z0 70 CLIM_Z1 100 CLIM_DZ 1 CLIM_LAT 45 CLIM_FILE $clim
 $jurassic/climatology alias.ctl data/alias_legacy_jul.tab \
-    T0 15724800 T1 15724800 DT 1 Z0 70 Z1 100 DZ 1 LAT 45 CLIM_FILE -
+    T0 15724800 T1 15724800 DT 1 CLIM_Z0 70 CLIM_Z1 100 CLIM_DZ 1 CLIM_LAT 45 CLIM_FILE -
 
 # Non-negativity of the final climatology output for all available
 # species across the four emitter groups (built-in climatology)...
 $jurassic/climatology jumacs.ctl data/nn_jumacs.tab \
-    T0 0 T1 0 DT 1 Z0 0 Z1 160 DZ 1 LAT 45 CLIM_FILE -
+    T0 0 T1 0 DT 1 CLIM_Z0 0 CLIM_Z1 160 CLIM_DZ 1 CLIM_LAT 45 CLIM_FILE -
 $jurassic/climatology alias.ctl data/nn_alias.tab \
-    T0 0 T1 0 DT 1 Z0 0 Z1 160 DZ 1 LAT 45 CLIM_FILE -
+    T0 0 T1 0 DT 1 CLIM_Z0 0 CLIM_Z1 160 CLIM_DZ 1 CLIM_LAT 45 CLIM_FILE -
 $jurassic/climatology tracers1.ctl data/nn_tracers1.tab \
-    T0 0 T1 0 DT 1 Z0 0 Z1 160 DZ 1 LAT 45 CLIM_FILE -
+    T0 0 T1 0 DT 1 CLIM_Z0 0 CLIM_Z1 160 CLIM_DZ 1 CLIM_LAT 45 CLIM_FILE -
 $jurassic/climatology tracers2.ctl data/nn_tracers2.tab \
-    T0 0 T1 0 DT 1 Z0 0 Z1 160 DZ 1 LAT 45 CLIM_FILE -
+    T0 0 T1 0 DT 1 CLIM_Z0 0 CLIM_Z1 160 CLIM_DZ 1 CLIM_LAT 45 CLIM_FILE -
 
 # Same invariant for the JuMACS path (WACCM-X, valid up to 150 km),
 # exercising both file values and built-in fallback species...
 $jurassic/climatology jumacs.ctl data/nn_jumacs_waccmx.tab \
-    T0 15724800 T1 15724800 DT 1 Z0 0 Z1 150 DZ 1 LAT 75 \
+    T0 15724800 T1 15724800 DT 1 CLIM_Z0 0 CLIM_Z1 150 CLIM_DZ 1 CLIM_LAT 75 \
     CLIM_FILE ../../data/jumacs_waccmx_1985-2014_5deg_1km.nc
 $jurassic/climatology tracers1.ctl data/nn_tracers1_waccmx.tab \
-    T0 15724800 T1 15724800 DT 1 Z0 0 Z1 150 DZ 1 LAT 75 \
+    T0 15724800 T1 15724800 DT 1 CLIM_Z0 0 CLIM_Z1 150 CLIM_DZ 1 CLIM_LAT 75 \
     CLIM_FILE ../../data/jumacs_waccmx_1985-2014_5deg_1km.nc
 
 # Check pressure from all three NetCDF products at interpolated and
@@ -111,7 +111,7 @@ for model in emac geosccm waccmx; do
             p0=956.555; p179=9.27141e-07 ;;
   esac
   $jurassic/climatology jumacs.ctl data/pressure_$model.tab \
-      T0 2548800 T1 2548800 DT 1 Z0 0.5 Z1 179.5 DZ 1 LAT 45 \
+      T0 2548800 T1 2548800 DT 1 CLIM_Z0 0.5 CLIM_Z1 179.5 CLIM_DZ 1 CLIM_LAT 45 \
       CLIM_FILE ../../data/$name
   if ! awk -v top="$top" -v p0="$p0" -v p179="$p179" '
     /^#/ || NF < 5 {next}

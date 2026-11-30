@@ -62,6 +62,11 @@ NU[29] = 729
 NU[30] = 734
 NU[31] = 739
 
+# Climatology grid (previously shared with limb geometry)...
+CLIM_Z0 = 5
+CLIM_Z1 = 68
+CLIM_DZ = 1
+
 # Limb geometry baseline (64 rays)...
 OBSZ = 780
 Z0 = 5

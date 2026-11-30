@@ -373,7 +373,8 @@ instead of being prepared externally:
 ```
 
 The tool builds pressure, temperature, and trace-gas profiles on the
-time, latitude, and altitude grid given in the control file (or
+time (`T0`, `T1`, `DT`), latitude (`CLIM_LAT`), and altitude grid
+(`CLIM_Z0`, `CLIM_Z1`, `CLIM_DZ`) given in the control file (or
 overridden via `KEY VALUE` pairs) and writes the result as a standard
 JURASSIC atmospheric file that can subsequently be used by `formod`,
 `kernel`, the retrieval tools, and any other application that reads
