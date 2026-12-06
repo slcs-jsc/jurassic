@@ -19,7 +19,9 @@
 
 /*! 
   \file
-  Prepare atmospheric data file from climatological data.
+  Prepare atmospheric data file from climatological data. The profile grid
+  uses CLIM_Z0, CLIM_Z1, CLIM_DZ, CLIM_LAT, and CLIM_ZSURF; T0, T1, and DT
+  are shared with observation geometry tools.
 */
 
 #include "jurassic.h"
@@ -59,10 +61,11 @@ int main(
   const double t0 = scan_ctl(argc, argv, "T0", -1, "0", NULL);
   const double t1 = scan_ctl(argc, argv, "T1", -1, "0", NULL);
   const double dt = scan_ctl(argc, argv, "DT", -1, "1", NULL);
-  const double z0 = scan_ctl(argc, argv, "Z0", -1, "0", NULL);
-  const double z1 = scan_ctl(argc, argv, "Z1", -1, "90", NULL);
-  const double dz = scan_ctl(argc, argv, "DZ", -1, "1", NULL);
-  const int zsurf = (int) scan_ctl(argc, argv, "ZSURF", -1, "0", NULL);
+  const double z0 = scan_ctl(argc, argv, "CLIM_Z0", -1, "0", NULL);
+  const double z1 = scan_ctl(argc, argv, "CLIM_Z1", -1, "90", NULL);
+  const double dz = scan_ctl(argc, argv, "CLIM_DZ", -1, "1", NULL);
+  const double lat = scan_ctl(argc, argv, "CLIM_LAT", -1, "0", NULL);
+  const int zsurf = (int) scan_ctl(argc, argv, "CLIM_ZSURF", -1, "0", NULL);
   const double clz = scan_ctl(argc, argv, "CLZ", -1, "0", NULL);
   const double cldz = scan_ctl(argc, argv, "CLDZ", -1, "0", NULL);
   for (int icl = 0; icl < ctl.ncl; icl++)
@@ -102,13 +105,18 @@ int main(
 	  ERRMSG("Too many atmospheric grid points!");
       }
 
-    /* Set time... */
-    for (int ip = 0; ip < atm.np; ip++)
+    /* Set time and latitude... */
+    for (int ip = 0; ip < atm.np; ip++) {
       atm.time[ip] = t;
+      atm.lat[ip] = lat;
+    }
   }
 
+  /* Read JuMACS climatology, if requested... */
+  clim_t *clim = read_clim(&ctl);
+
   /* Interpolate climatological data... */
-  climatology(&ctl, &atm);
+  climatology(&ctl, clim, &atm);
 
   /* Set cloud layer... */
   atm.clz = clz;
@@ -123,6 +131,9 @@ int main(
 
   /* Write data to disk... */
   write_atm(NULL, argv[2], &ctl, &atm, 0);
+
+  /* Free climatology... */
+  free(clim);
 
   return EXIT_SUCCESS;
 }
@@ -142,8 +153,9 @@ static void usage(
   printf("  [KEY VALUE]  Optional control parameters.\n\n");
   printf("Tool-specific control parameters:\n");
   printf("  T0, T1, DT      Time range and spacing.\n");
-  printf("  Z0, Z1, DZ      Altitude range and spacing.\n");
-  printf("  ZSURF           Refine the near-surface grid if set.\n");
+  printf("  CLIM_Z0, CLIM_Z1, CLIM_DZ  Altitude range and spacing.\n");
+  printf("  CLIM_LAT         Latitude of the profile.\n");
+  printf("  CLIM_ZSURF       Refine the near-surface grid if set.\n");
   printf("  CLZ, CLDZ, CLK  Cloud-layer settings.\n");
   printf("  SFT, SFEPS      Surface temperature and emissivity.\n\n");
   printf("Common control parameters:\n");

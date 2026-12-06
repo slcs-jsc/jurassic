@@ -36,6 +36,14 @@ for citation metadata.
 
 This is a list of papers in which JURASSIC was applied:
 
+- Kruse, C. G., Alexander, M. J., Hoffmann, L., van Niekerk, A.,
+  Polichtchouk, I., Bacmeister, J. T., Holt, L., Plougonven, R.,
+  Šácha, P., Wright, C. J., Sato, K., Shibuya, R., Gisinger, S.,
+  Ern, M., Meyer, C. I., and Stein, O.: Observed and Modeled Mountain
+  Waves from the Surface to the Mesosphere near the Drake Passage,
+  Journal of the Atmospheric Sciences, 79, 909–932,
+  <https://doi.org/10.1175/JAS-D-21-0252.1>, 2022.
+
 - Kalicinsky, C., Griessbach, S., and Spang, R.: A new method to detect
   and classify polar stratospheric nitric acid trihydrate clouds derived
   from radiative transfer simulations and its first application to
@@ -56,11 +64,17 @@ This is a list of papers in which JURASSIC was applied:
   215–232,
   <https://doi.org/10.5194/amt-11-215-2018>, 2018.
 
-- Baumeister, P., Hater, T., Griessbach, S., Hoffmann, L.,
-  Pleiter, D., Rombach, B., and Bühler, M.: Strategies for forward
+- Baumeister, P. F., Rombach, B., Hater, T., Griessbach, S.,
+  Hoffmann, L., Bühler, M., and Pleiter, D.: Strategies for forward
   modelling of infrared radiative transfer on GPUs, Parallel Computing
-  is Everywhere, 32, 369,
+  is Everywhere, 32, 369–380,
   <https://doi.org/10.3233/978-1-61499-843-3-369>, 2018.
+
+- Hoffmann, L., Spang, R., Orr, A., Alexander, M. J., Holt, L. A.,
+  and Stein, O.: A decadal satellite record of gravity wave activity in
+  the lower stratosphere to study polar stratospheric cloud formation,
+  Atmospheric Chemistry and Physics, 17, 2901–2920,
+  <https://doi.org/10.5194/acp-17-2901-2017>, 2017.
 
 - Griessbach, S., Hoffmann, L., Spang, R., von Hobe, M.,
   Müller, R., and Riese, M.: Infrared limb emission measurements of
@@ -93,6 +107,12 @@ This is a list of papers in which JURASSIC was applied:
   radiative transfer simulations, Atmospheric Measurement Techniques,
   7, 1487–1507, <https://doi.org/10.5194/amt-7-1487-2014>, 2014.
 
+- Hoffmann, L., Alexander, M. J., Clerbaux, C., Grimsdell, A. W.,
+  Meyer, C. I., Rößler, T., and Tournier, B.: Intercomparison of
+  stratospheric gravity wave observations with AIRS and IASI,
+  Atmospheric Measurement Techniques, 7, 4517–4537,
+  <https://doi.org/10.5194/amt-7-4517-2014>, 2014.
+
 - Kalicinsky, C., Grooß, J.-U., Günther, G., Ungermann, J.,
   Blank, J., Höfer, S., Hoffmann, L., Knieling, P., Olschewski, F.,
   Spang, R., et al.: Observations of filamentary structures near the
@@ -116,6 +136,12 @@ This is a list of papers in which JURASSIC was applied:
   Measurement Techniques, 5, 1173–1191,
   <https://doi.org/10.5194/amt-5-1173-2012>, 2012.
 
+- Ungermann, J., Blank, J., Lotz, J., Leppkes, K., Hoffmann, L.,
+  Guggenmoser, T., Kaufmann, M., Preusse, P., Naumann, U., and Riese, M.:
+  A 3-D tomographic retrieval approach with advection compensation for
+  the air-borne limb-imager GLORIA, Atmospheric Measurement Techniques,
+  4, 2509–2529, <https://doi.org/10.5194/amt-4-2509-2011>, 2011.
+
 - Ungermann, J., Kaufmann, M., Hoffmann, L., Preusse, P., Oelhaf, H.,
   Friedl-Vallon, F., and Riese, M.: Towards a 3-D tomographic retrieval
   for the air-borne limb-imager GLORIA, Atmospheric Measurement
@@ -127,6 +153,11 @@ This is a list of papers in which JURASSIC was applied:
   observations by the PREMIER infrared limb-sounder, Atmospheric
   Measurement Techniques, 3, 339–354,
   <https://doi.org/10.5194/amt-3-339-2010>, 2010.
+
+- Hoffmann, L. and Riese, M.: Tomographic Retrievals for High
+  Spatial Resolution Measurements of the PREMIER Infrared Limb
+  Sounder, Proceedings of the ESA Living Planet Symposium 2010,
+  ESA Special Publication SP-686, 2010.
 
 - Hoffmann, L. and Alexander, M. J.: Occurrence frequency of convective
   gravity waves during the North American thunderstorm season, Journal
@@ -144,6 +175,12 @@ This is a list of papers in which JURASSIC was applied:
   aircraft campaign, Atmospheric Measurement Techniques, 3, 1437–1455,
   <https://doi.org/10.5194/amt-3-1437-2010>, 2010.
 
+- Eckermann, S. D., Hoffmann, L., Höpfner, M., Wu, D. L., and
+  Alexander, M. J.: Antarctic NAT PSC belt of June 2003: Observational
+  validation of the mountain wave seeding hypothesis, Geophysical
+  Research Letters, 36, L02807,
+  <https://doi.org/10.1029/2008GL036629>, 2009.
+
 - Preusse, P., Schroeder, S., Hoffmann, L., Ern, M.,
   Friedl-Vallon, F., Ungermann, J., Oelhaf, H., Fischer, H., and
   Riese, M.: New perspectives on gravity wave remote sensing by
@@ -157,10 +194,22 @@ This is a list of papers in which JURASSIC was applied:
   aircraft campaign, Advances in Space Research, 43, 74–81,
   <https://doi.org/10.1016/j.asr.2008.03.018>, 2009.
 
+- Hoffmann, L., Spang, R., Kaufmann, M., and Riese, M.: Envisat
+  MIPAS measurements of CFC-11 and CFC-12: an add-on to ESA operational
+  data, Proceedings of the First Atmospheric Science Conference,
+  Frascati, Italy, ESA Special Publication SP-628, 2006.
+
 - Hoffmann, L., Spang, R., Kaufmann, M., and Riese, M.: Retrieval of
   CFC-11 and CFC-12 from Envisat MIPAS observations by means of rapid
   radiative transfer calculations, Advances in Space Research, 36,
   915–921, <https://doi.org/10.1016/j.asr.2005.03.112>, 2005.
+
+- Hoffmann, L., Ern, M., Kaufmann, M., Preusse, P., Spang, R.,
+  and Riese, M.: Retrieval of atmospheric trace constituents from
+  Envisat MIPAS observations by means of rapid radiative transfer
+  calculations: First results for CFC-11, Proceedings of the
+  Envisat & ERS Symposium 2004, Salzburg, Austria,
+  ESA Special Publication SP-572, 2004.
 
 - Hoffmann, L., Spang, R., and Riese, M.: Retrieval of chlorofluorocarbon
   distributions from Envisat MIPAS measurements, in: Remote Sensing of

@@ -1,64 +1,46 @@
 # Contributing to JURASSIC (Juelich Rapid Spectral Simulation Code)
 
-Thank you for your interest in contributing to the JURASSIC project. JURASSIC is a radiative transfer model designed to perform rapid and accurate spectral simulations for atmospheric science applications. Your contributions help improve the accuracy and efficiency of the model, and we greatly appreciate your support.
+Thank you for contributing to JURASSIC, an infrared radiative transfer and retrieval model for atmospheric remote sensing. Bug reports, documentation improvements, tests, and code contributions are welcome.
 
 ## Code of Conduct
 
-We are committed to fostering an open and welcoming environment. All participants, including contributors and maintainers, are expected to uphold our Code of Conduct, ensuring a harassment-free experience for everyone.
+All contributors are expected to follow our [Code of Conduct](CODE_OF_CONDUCT.md).
 
-## How to Contribute
+## Reporting issues
 
-### Reporting Issues
+Open a [GitHub issue](https://github.com/slcs-jsc/jurassic/issues) with a clear description and, for bugs, steps to reproduce. Include relevant control files, commands, logs or output excerpts, plus the version or commit, operating system, compiler, and libraries.
 
-If you encounter bugs, have feature requests, or seek clarification, please submit an issue through our GitHub Issues page. Provide detailed information to help us address the issue effectively:
+## Submitting changes
 
-- A clear and descriptive title.
-- Steps to reproduce the issue (for bug reports).
-- Any relevant logs, error messages, or outputs.
-- The version of JURASSIC you're using and your computing environment.
+1. Fork the repository, clone your fork, and create a focused branch.
+2. Implement the change and update documentation and tests as appropriate.
+3. Inspect the diff, run the relevant tests, and commit with a descriptive message.
+4. Push your branch and open a pull request explaining the motivation, affected workflows, tests performed, and any intentional numerical or reference-data changes. Link related issues when applicable. The [pull request template](.github/pull_request_template.md) provides a checklist.
 
-### Submitting Changes
+For example:
 
-1. **Fork the Repository:** Click the "Fork" button at the top right corner of the JURASSIC GitHub page to create your own copy of the repository.
+```bash
+git diff --check
+git status
+cd src
+make
+make check
+```
 
-2. **Clone Your Fork:**
-   ```bash
-   git clone https://github.com/your-username/jurassic.git
-   ```
+## Building and testing
 
-3. **Create a New Branch:**
-   ```bash
-   cd jurassic
-   git checkout -b your-branch-name
-   ```
+Install the required libraries as described in [DEPENDENCIES.md](DEPENDENCIES.md). See [Building from source](docs/manual/building.md) for compilation and optional build modes.
 
-4. **Implement Your Changes:** Make your modifications, ensuring adherence to the project's coding standards.
+The default regression suite runs with `make check`. Optional MPI and ARM tests require suitable environments. For the test catalog, reference-data provenance, comparison rules, optional checks, and CI, see [Testing and code quality](docs/manual/testing.md) and [tests/README.md](tests/README.md).
 
-5. **Commit Your Changes:** Write clear and concise commit messages:
-   ```bash
-   git add .
-   git commit -m "Brief description of changes"
-   ```
+Do not update reference results solely to make a test pass. Document and justify intentional changes to numerical outputs. Regression tests are not a substitute for [scientific validation](docs/manual/validation.md).
 
-6. **Push to Your Fork:**
-   ```bash
-   git push origin your-branch-name
-   ```
+## Coding standards
 
-7. **Submit a Pull Request:**
-   - Go to the original JURASSIC repository.
-   - Click on "New Pull Request" and select your branch.
-   - Provide a detailed description of your changes to facilitate the review process.
+Follow the existing C style and naming conventions; avoid unrelated formatting. Keep builds free of compiler warnings under the project's strict warning settings. Document changed public interfaces in `src/jurassic.h` as appropriate, and consider MPI retrieval paths when changing shared data structures or retrieval workflows.
 
-## Coding Standards
-
-- **Style Guide:** Maintain consistency with the existing codebase. Follow standard coding practices relevant to the programming languages used in JURASSIC.
-- **Documentation:** Document new functions, classes, and modules thoroughly. Update existing documentation as necessary.
-- **Testing:** Ensure that your changes are accompanied by appropriate tests. Run tests before submitting a pull request.
+See [Code development](docs/manual/code-development.md) and [Code structure](docs/manual/code_structure.md) for further developer guidance.
 
 ## License
 
-By contributing to JURASSIC, you agree that your contributions will be licensed under the GNU General Public License v3.0.
-
-We appreciate your contributions and dedication to advancing radiative transfer modeling with JURASSIC. Thank you for collaborating with us!
-
+Contributions are licensed under the [GNU General Public License v3.0](COPYING).

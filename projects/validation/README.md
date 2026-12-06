@@ -27,7 +27,7 @@ The committed EGA, CGA, and RFM results were generated from commit
 
 ## Validation results
 
-### Detailed summary
+### Key results
 
 For this configuration, typical JURASSIC–RFM radiance differences are at the
 percent level or below. Nadir and zenith RMS brightness-temperature differences
@@ -48,13 +48,36 @@ configuration, timing definition, and hardware.
 
 ### Limb spectra and errors
 
+The limb cases provide the most detailed spectral comparison because they
+sample long slant paths through the atmosphere at four different tangent
+heights. The following figures first compare the spectra directly and then
+quantify the remaining differences relative to RFM.
+
 ![Limb radiance spectra](analysis/limb_radiance_spectra.png)
+
+*Figure 1: Limb radiance spectra from RFM and the JURASSIC EGA and CGA approximations.*
+
+The spectra show the overall agreement between JURASSIC and RFM across the
+full channel range. To make the remaining differences visible on the scale
+relevant for validation, the next figure shows the relative radiance errors
+directly.
 
 ![Relative limb radiance differences](analysis/limb_relative_errors.png)
 
+*Figure 2: Relative limb radiance differences between JURASSIC and RFM.*
+
+The channel-by-channel differences vary strongly with spectral region and
+tangent height. The following summary condenses this information into robust
+error statistics for each limb geometry.
+
 ![Limb accuracy summary](analysis/limb_accuracy_summary.png)
 
+*Figure 3: Summary of limb radiance accuracy for EGA and CGA across the four tangent heights.*
+
 #### Limb error statistics
+
+The summary statistics below quantify the channel-by-channel differences for
+each tangent height and separate typical errors from the largest outliers.
 
 | Height | Method | RMS [%] | Median [%] | 95th percentile [%] | Maximum [%] |
 |---:|:---|---:|---:|---:|---:|
@@ -66,6 +89,8 @@ configuration, timing definition, and hardware.
 | 10 km geometric | CGA | 2.009 | 0.750 | 4.496 | 19.071 |
 | 20 km geometric | CGA | 1.742 | 0.672 | 3.881 | 15.895 |
 | 50 km geometric | CGA | 1.056 | 0.246 | 2.368 | 8.883 |
+
+*Table 1: Limb radiance error statistics relative to RFM.*
 
 The maximum percentages are retained for completeness. Their radiance context
 is listed below; the absolute difference is not suppressed when the reference
@@ -84,15 +109,40 @@ channels, while the 20 km maximum occurs at a larger radiance. Median and
 | 20 km geometric | CGA | 1923 | 9.082896e-05 | 1.443728e-05 |
 | 50 km geometric | CGA | 2197 | 3.058876e-06 | 2.717155e-07 |
 
+*Table 2: Spectral context for the largest relative limb radiance differences.*
+
 ### Nadir and zenith brightness temperature
+
+For the vertical viewing geometries, radiances are expressed as brightness
+temperatures to provide a more intuitive measure of the differences between
+JURASSIC and RFM. Nadir and zenith are shown separately before their error
+statistics are summarized together.
 
 ![Nadir brightness temperature](analysis/nadir_brightness_temperature.png)
 
+*Figure 4: Nadir brightness temperatures from RFM, EGA, and CGA.*
+
+The nadir comparison shows how the two JURASSIC approximations reproduce the
+line-by-line reference for a downward-looking geometry. The corresponding
+upward-looking case provides a complementary test with a different optical
+path through the atmosphere.
+
 ![Zenith brightness temperature](analysis/zenith_brightness_temperature.png)
+
+*Figure 5: Zenith brightness temperatures from RFM, EGA, and CGA.*
+
+Rather than comparing individual channels visually, the next figure summarizes
+the brightness temperature errors for both vertical viewing geometries.
 
 ![Brightness temperature accuracy summary](analysis/brightness_temperature_accuracy_summary.png)
 
+*Figure 6: Summary of nadir and zenith brightness temperature accuracy.*
+
 #### Brightness temperature error statistics
+
+These statistics condense the spectral comparisons into RMS, median,
+95th-percentile, and maximum brightness temperature differences for each
+geometry and approximation.
 
 | Geometry | Method | RMS [K] | Median [K] | 95th percentile [K] | Maximum [K] |
 |:---|:---|---:|---:|---:|---:|
@@ -101,15 +151,30 @@ channels, while the 20 km maximum occurs at a larger radiance. Median and
 | Nadir | CGA | 0.561 | 0.102 | 1.030 | 4.171 |
 | Zenith | CGA | 0.452 | 0.065 | 0.874 | 4.191 |
 
+*Table 3: Brightness temperature error statistics relative to RFM.*
+
+The accuracy results above establish how closely EGA and CGA reproduce RFM.
+The final comparison addresses the complementary question of computational
+cost on the documented reference system.
+
 ### Runtime
+
+Accuracy is only one part of the validation. This section compares the model
+runtime of EGA and CGA with the line-by-line RFM reference using the same
+validation configurations and the timing definition described below.
 
 ![Single-core model runtime](analysis/runtime_summary.png)
 
+*Figure 7: Single-core model runtime for the RFM, EGA, and CGA validation cases.*
+
 The table shows total model time for each validation case. The timing definition
 and reference hardware are described below. The reported JURASSIC runtime
-refers to the forward-model calculation itself. Lookup-table reading and
+refers to the forward model calculation itself. Lookup table reading and
 initialization (`READ_TBL`) are measured separately and are not included in
-the JURASSIC model-time values or RFM/JURASSIC speed-up ratios.
+the JURASSIC model time values or RFM/JURASSIC speed-up ratios. The comparison
+represents repeated forward model evaluations after the precomputed JURASSIC
+lookup tables have been initialized, as in a retrieval or other persistent
+workflow.
 
 | Geometry | EGA [s] | CGA [s] | RFM [s] | RFM/EGA | RFM/CGA |
 |:---|---:|---:|---:|---:|---:|
@@ -117,7 +182,14 @@ the JURASSIC model-time values or RFM/JURASSIC speed-up ratios.
 | Nadir (1 ray) | 14.50 | 8.93 | 11495.12 | 793× | 1287× |
 | Zenith (1 ray) | 22.99 | 10.91 | 11285.60 | 491× | 1034× |
 
+*Table 4: Reference model runtimes and RFM/JURASSIC speed-up ratios.*
+
 ## Interpreting approximation errors
+
+The numerical differences above arise from the approximations used to reduce
+the cost of radiative transfer calculations. Their magnitude therefore depends
+on both the approximation itself and the atmospheric and spectral configuration
+being tested.
 
 EGA follows the growth of channel-mean emissivity along an inhomogeneous ray,
 while CGA represents the path by equivalent homogeneous conditions. Both are
@@ -131,19 +203,24 @@ these residual correlation terms are described by
 Errors therefore depend on the spectral interval, instrument response,
 atmospheric state, gas overlap, and viewing geometry. Published results for
 other configurations are useful context rather than general error bounds.
-Gordley and Russell (1981) reported about 0.5% for a single-gas broadband limb
-case, and Francis et al. (2006) reported channel-dependent radiance accuracies
-of 0.5-1.0% or better for the HIRDLS fast model, which combined CGA, EGA, and
-statistical regression. Each instrument or application must be validated
-against line-by-line calculations using its own spectral response functions.
+[Gordley and Russell (1981)](https://doi.org/10.1364/AO.20.000807) reported
+about 0.5% for a single-gas broadband limb case. The Curtis–Godson
+approximation is described in more detail by
+[Marshall et al. (1994)](https://doi.org/10.1016/0022-4073(94)90026-4), while
+[Francis et al. (2006)](https://doi.org/10.1029/2005JD006270) reported
+channel-dependent radiance accuracies of 0.5-1.0% or better for the HIRDLS
+fast model, which combined CGA, EGA, and statistical regression. Each
+instrument or application must be validated against line-by-line calculations
+using its own spectral response functions.
 
-References: [Gordley and Russell (1981)](https://doi.org/10.1364/AO.20.000807),
-[Marshall et al. (1994)](https://doi.org/10.1016/0022-4073(94)90026-4), and
-[Francis et al. (2006)](https://doi.org/10.1029/2005JD006270).
+## Lookup table applicability
 
-## Lookup-table applicability
+The accuracy results are only meaningful for atmospheric states that are
+represented adequately by the lookup tables. This section documents the
+relevant table ranges and where the validation atmosphere requires
+extrapolation.
 
-This validation applies to the lookup-table set and atmospheric state used
+This validation applies to the lookup table set and atmospheric state used
 here. The following details show how that state relates to the tabulated
 parameter ranges and where extrapolation occurs.
 
@@ -173,6 +250,10 @@ boundaries. Accuracy outside or near those boundaries should not be inferred
 from this validation.
 
 ## Inspect and reproduce the analysis
+
+The committed reference spectra and timing files are sufficient to reproduce
+the figures and accuracy statistics without rerunning the expensive RFM
+calculations.
 
 The supplied spectra are sufficient to reproduce every accuracy metric and
 figure without installing RFM or obtaining the external lookup tables:
@@ -206,6 +287,11 @@ accuracy and timing results are tabulated above.
 
 ## Repeat the calculations
 
+To regenerate the complete validation from scratch, both the external RFM
+environment and the full JURASSIC lookup table collection are required. The
+steps below reproduce the reference calculation and the two JURASSIC
+approximations.
+
 Build the CPU executables with capacity for all 36 gases:
 
 ```bash
@@ -214,7 +300,7 @@ make clean
 make DEFINES=-DNG=40 -j
 ```
 
-Supply the external JURASSIC lookup-table directory with `JURASSIC_TBL_DIR` or
+Supply the external JURASSIC lookup table directory with `JURASSIC_TBL_DIR` or
 `--tbl-dir`.
 It must contain `tria_<gas>.nc` for all gases recorded in the manifests. The
 lookup tables are not part of this repository. Its H2O table must have been
@@ -257,6 +343,11 @@ started 20 times per geometry.
 
 ## Timing interpretation
 
+The runtime comparison separates model execution from initialization and other
+setup costs so that the reported speed-up reflects repeated forward model
+evaluations in a persistent workflow. The details below define exactly which
+timers enter the comparison.
+
 `timings.csv` records the summed single-process times across spectral chunks.
 JURASSIC model time is `TIMER_FORMOD`. Instrumented RFM model time is the
 reported path plus spectral phases minus output time. The runtime table uses
@@ -278,3 +369,20 @@ restricted to logical CPU 0.
 its HITRAN initialization and binary-read measurements separately. Hardware,
 thread count, external-data provenance, and the timing definition must remain
 with any reported speed-up.
+
+
+## Conclusions
+
+For the tested atmosphere, spectral responses, and viewing geometries, both
+JURASSIC approximations reproduce the RFM reference with useful accuracy while
+reducing the forward model runtime by roughly two to three orders of magnitude
+on the documented single-thread system. Typical limb radiance differences are
+at the percent level or below, while nadir and zenith RMS brightness
+temperature differences are about 0.4–0.6 K.
+
+The results also show that approximation errors depend on spectral region,
+viewing geometry, atmospheric state, and lookup table coverage. The validation
+therefore provides a reproducible reference for the supplied configuration,
+rather than a universal accuracy bound for JURASSIC. New instruments, channel
+sets, atmospheres, or lookup tables should be validated separately against an
+appropriate line-by-line reference calculation.

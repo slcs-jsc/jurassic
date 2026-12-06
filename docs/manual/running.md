@@ -35,6 +35,7 @@ applications, parameters may optionally be overridden via `KEY VALUE` pairs.
 | Forward model | `./formod <ctl> <obs_in> <atm_in> <rad_out>` | control file, observation geometry input, atmosphere input, radiance/observation output |
 | Kernels (Jacobians) | `./kernel <ctl> <obs_in> <atm_in> <kernel_out>` | control file, observation geometry input, atmosphere input, kernel matrix output |
 | Retrieval (optimal estimation) | `./retrieval <ctl> <dirlist-or->` | control file, either a text file listing working directories or `-` for shared-file/profile-list mode |
+| Climatology profiles | `./climatology <ctl> <atm_out> [KEY VALUE ...]` | control file, atmospheric output file |
 
 !!! note
     For `formod` and `kernel`, the filenames are usually `*.tab` files,
@@ -176,6 +177,14 @@ At least one of the following must be provided:
 - `atm_apr.tab` — a priori atmospheric state
 - `obs_meas.tab` — measured (or synthetic) observations
 
+Synthetic radiances generated with `formod` can be used as `obs_meas.tab`
+input for `retrieval`, enabling OSSE-style workflows based on prescribed
+atmospheric states and viewing geometries. Additional atmospheric or
+instrument perturbations and radiance noise for a specific OSSE must be
+prepared externally. The
+[`tests/ret_test` regression suite](https://github.com/slcs-jsc/jurassic/blob/HEAD/tests/ret_test/run.sh)
+demonstrates the basic forward-model-to-retrieval chain.
+
 ### Outputs written in each working directory
 
 - `atm_final.tab` — retrieved atmospheric state
@@ -184,6 +193,29 @@ At least one of the following must be provided:
 
 Additional matrices (covariance, averaging kernels, etc.) are written if
 enabled via control parameters.
+
+---
+
+## Generating profiles from climatology (`climatology`)
+
+The `climatology` tool prepares an atmospheric profile from
+climatological data:
+
+```bash
+./climatology run.ctl atm.tab
+```
+
+- `T0`, `T1`, and `DT` set the time grid shared with observation geometry.
+  `CLIM_Z0`, `CLIM_Z1`, `CLIM_DZ`, and `CLIM_LAT` set the atmospheric grid;
+  `CLIM_ZSURF` optionally refines it near the surface. These values come
+  from the control file or command-line overrides.
+- `CLIM_FILE` selects the built-in climatology (`-`, the default) or a
+  JuMACS netCDF climatology.
+- The result is written as a standard JURASSIC atmospheric file.
+
+See [Configuration](configuration.md) for `CLIM_FILE` and
+[Atmospheric data](atmospheric_data.md) for the atmospheric output
+format.
 
 ---
 

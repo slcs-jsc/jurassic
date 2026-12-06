@@ -24,31 +24,39 @@ remote sensing measurements.
 ## Introduction
 
 The Jülich Rapid Spectral Simulation Code (JURASSIC) is a radiative
-transfer model for simulating infrared radiation in the Earth's
-atmosphere. It combines radiative transfer approximations,
+transfer model for infrared remote sensing of the Earth's atmosphere. It combines radiative transfer approximations,
 spectroscopic lookup tables, and retrieval tools for atmospheric remote
 sensing applications.
 
 ## Statement of need
 
-Infrared limb, nadir, and zenith observations are widely used to study
-temperature, composition, and dynamical variability in the atmosphere.
-Interpreting these measurements requires radiative transfer calculations,
-but full line-by-line models can be too computationally expensive for
-large satellite datasets, sensitivity studies, or iterative retrieval
-workflows.
+Infrared remote sensing observations are widely used to derive atmospheric
+temperature, composition, and dynamical variability from satellite, airborne,
+balloon-borne, and ground-based measurements. These applications require
+radiative transfer calculations that represent the relevant spectroscopy and
+viewing geometry while remaining computationally efficient for large
+observational data sets, sensitivity studies, and iterative retrievals.
 
-JURASSIC addresses this use case by combining radiative transfer
-approximations with precomputed spectroscopic lookup tables. It is
-intended for users who need many infrared radiance or transmittance
-calculations with configurable atmospheric states, instrument settings,
-and observation geometries.
+JURASSIC addresses these applications by combining radiative transfer
+approximations with precomputed spectroscopic lookup tables. It provides a
+research framework for fast mid-infrared forward calculations and
+retrievals with configurable atmospheric states, instrument settings, and
+observation geometries. The model has been used for temperature and trace gas
+retrievals, satellite data analysis, and studies of atmospheric dynamics.
 
-The model has been used in studies of satellite remote sensing and
-middle-atmosphere dynamics, including temperature retrievals, trace-gas
-retrievals, and gravity-wave analyses. It complements line-by-line
-radiative transfer models by providing a faster modelling option for
-workflows where lookup-table approximations are appropriate.
+## When should I use JURASSIC?
+
+JURASSIC is intended for applications requiring many repeated infrared
+forward model calculations or iterative retrievals for a defined instrument or
+spectral configuration. It supports multiple viewing geometries, configurable
+instrument settings, finite-difference Jacobians, and optimal estimation
+retrievals within the same framework.
+
+For new instrument or channel configurations, suitable lookup tables need to
+be generated and the EGA/CGA approximations should be validated against a
+line-by-line reference model. Established fast model systems may be preferable
+for supported operational sensors, while line-by-line models are appropriate
+when greater spectroscopic generality or reference model accuracy is required.
 
 ## Features
 
@@ -62,8 +70,8 @@ research, operational, and development workflows:
     methods enable rapid yet accurate simulations of atmospheric
     radiances and transmittances across a broad spectral range.
 
-- **Lookup-table spectroscopy**: Band
-    transmittances are derived from pre-calculated lookup tables based
+- **Lookup table spectroscopy**: Band
+    transmittances are derived from precomputed lookup tables based
     on detailed line-by-line spectroscopy. This approach maintains
     spectroscopic accuracy while largely reducing computational cost,
     making the model suitable for large-scale and near-real-time
@@ -82,20 +90,19 @@ research, operational, and development workflows:
     atmospheric input fields, allowing users to integrate JURASSIC
     into diverse workflows and existing analysis pipelines.
 
-- **Comparison with reference models**: Published studies have
-    compared JURASSIC results with radiative transfer codes such as
-    KOPRA, RFM, and SARTA.
+- **Comparison with reference models**: Published studies and the
+    validation material in this repository compare JURASSIC with
+    established radiative transfer models, including KOPRA and RFM.
 
 - **Parallel execution for HPC environments**: JURASSIC supports
-    workflow-level parallelism, OpenMP acceleration across the tool
+    parallelism across workflows, OpenMP acceleration across the tool
     suite, and MPI-based task distribution for retrieval workloads.
     This enables efficient execution on multicore CPUs and HPC
-    clusters for large datasets and campaign-style processing.
+    clusters for large datasets and campaign processing.
 
-- **Open source and community-oriented**: JURASSIC is distributed
-    under the GNU General Public License (GPL), fostering
-    transparency, collaboration, and community-driven development
-    within the atmospheric and remote sensing research community.
+- **Open source**: JURASSIC is distributed under the GNU General Public
+    License (GPL), fostering transparency and collaboration within the
+    atmospheric and remote sensing research community.
 
 ## Getting started
 
@@ -152,7 +159,7 @@ the required dependencies manually. Distribution-specific package
 information, optional tools, and version details are collected in the
 [dependencies file](https://github.com/slcs-jsc/jurassic/blob/HEAD/DEPENDENCIES.md).
 
-**3. Optional: adjust the Makefile for non-default setups**
+**3. Optional: adjust the Makefile for custom setups**
 
 Navigate to the source directory and adjust the `Makefile` as needed:
 
@@ -176,7 +183,7 @@ Pay special attention to the following settings:
 
 **4. Compile JURASSIC**
 
-For the default bundled-library build, no changes to the `Makefile` are
+For the default build with bundled libraries, no changes to the `Makefile` are
 usually required:
 
     cd [jurassic_directory]/src
@@ -198,7 +205,7 @@ experiments.
 Running the examples provided in the `projects` directory is a convenient
 way to verify that the installation was successful. Example simulations
 are provided for three observation geometries. The example scripts set
-the runtime library path for the bundled-library build automatically and
+the runtime library path for the build with bundled libraries automatically and
 use `gnuplot` to generate diagnostic plots:
 
     # Limb
@@ -249,6 +256,32 @@ to generate plots of the simulated radiances and kernel functions.
   <img src="projects/examples/zenith/plot_kernel_temperature_792.0000.png" alt="zenith temperature kernel function" width="30%"/>
 </p>
 
+### Validation and benchmarks
+
+JURASSIC includes reproducible validation and performance studies in the
+`projects` directory. Together, these examples cover forward model accuracy,
+computational performance, and the complete retrieval workflow.
+
+- [Forward model validation](projects/validation/README.md) compares JURASSIC
+  with the RFM line-by-line reference model for limb, nadir, and zenith viewing
+  geometries. It evaluates spectral accuracy for representative configurations,
+  documents the applicability and limitations of the precomputed lookup tables,
+  and provides reference runtime measurements on a single CPU core.
+
+- [CPU/OpenMP benchmarks](projects/benchmark/README.md) evaluate the computational
+  performance of the forward model for batched calculations. The benchmarks
+  quantify strong scaling with OpenMP across different viewing geometries,
+  numbers of spectral channels, gas combinations, and batch sizes, and provide
+  reproducible reference results for assessing performance on multicore systems.
+
+- [Retrieval validation and benchmark](projects/retrieval/README.md) provides a
+  reproducible synthetic end-to-end limb retrieval for temperature, O3, and HNO3.
+  It tests the forward model, finite-difference Jacobians, and optimal estimation
+  retrieval together and documents convergence, accuracy, runtime, averaging
+  kernels, and formal retrieval uncertainties. The controlled experiment is
+  intended as a numerical validation of the retrieval workflow rather than as a
+  performance assessment for a specific real instrument.
+
 ### Lookup tables
 
 JURASSIC relies on precomputed spectroscopic lookup tables derived
@@ -266,7 +299,7 @@ absorption spectra of a homogeneous gas cell. The lookup tables
 distributed with JURASSIC were generated using the
 [Reference Forward Model (RFM) from the University of Oxford](https://eodg.atm.ox.ac.uk/RFM/).
 Other line-by-line models may be used if they provide the required
-homogeneous-gas-cell absorption spectra.
+absorption spectra for homogeneous gas cells.
 
 ## Further information
 
@@ -311,6 +344,9 @@ further questions or need support. Please see the
 and the
 [code of conduct](https://github.com/slcs-jsc/jurassic/blob/HEAD/CODE_OF_CONDUCT.md)
 before contributing.
+
+For architecture, builds, testing, and release procedures, see the
+[Developer manual](https://slcs-jsc.github.io/jurassic/code-development/).
 
 ## License
 

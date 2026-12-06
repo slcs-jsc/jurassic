@@ -160,7 +160,8 @@ enum {
   FORMOD_STATUS_RFM_UNSUPPORTED = 1,
   FORMOD_STATUS_FOV_DATA_MISSING = 2,
   FORMOD_STATUS_OBSERVER_BELOW_SURFACE = 3,
-  FORMOD_STATUS_TOO_MANY_LOS_POINTS = 4
+  FORMOD_STATUS_TOO_MANY_LOS_POINTS = 4,
+  FORMOD_STATUS_NO_ATMOSPHERE_INTERSECTION = 5
 };
 
 /* ------------------------------------------------------------
@@ -268,6 +269,65 @@ enum {
 #endif
 
 /* ------------------------------------------------------------
+   Kernel finite-difference perturbations...
+   ------------------------------------------------------------ */
+
+/*! Relative pressure step (fraction of pressure). */
+#ifndef KERNEL_P_REL
+#define KERNEL_P_REL 0.01
+#endif
+
+/*! Minimum absolute pressure step [hPa]. */
+#ifndef KERNEL_P_MIN
+#define KERNEL_P_MIN 1e-7
+#endif
+
+/*! Absolute temperature step [K]. */
+#ifndef KERNEL_T_ABS
+#define KERNEL_T_ABS 1.0
+#endif
+
+/*! Relative gas VMR step (fraction of VMR). */
+#ifndef KERNEL_Q_REL
+#define KERNEL_Q_REL 0.01
+#endif
+
+/*! Minimum absolute gas VMR step (dimensionless). */
+#ifndef KERNEL_Q_MIN
+#define KERNEL_Q_MIN 1e-15
+#endif
+
+/*! Absolute atmospheric extinction step [km^-1]. */
+#ifndef KERNEL_K_ABS
+#define KERNEL_K_ABS 1e-4
+#endif
+
+/*! Absolute cloud center altitude step [km]. */
+#ifndef KERNEL_CLZ_ABS
+#define KERNEL_CLZ_ABS 0.1
+#endif
+
+/*! Absolute cloud width step [km]. */
+#ifndef KERNEL_CLDZ_ABS
+#define KERNEL_CLDZ_ABS 0.1
+#endif
+
+/*! Absolute cloud extinction step [km^-1]. */
+#ifndef KERNEL_CLK_ABS
+#define KERNEL_CLK_ABS 1e-4
+#endif
+
+/*! Absolute surface temperature step [K]. */
+#ifndef KERNEL_SFT_ABS
+#define KERNEL_SFT_ABS 1.0
+#endif
+
+/*! Absolute surface emissivity step (dimensionless). */
+#ifndef KERNEL_SFEPS_ABS
+#define KERNEL_SFEPS_ABS 1e-2
+#endif
+
+/* ------------------------------------------------------------
    Dimensions...
    ------------------------------------------------------------ */
 
@@ -304,6 +364,23 @@ enum {
 /*! Maximum number of emitters. */
 #ifndef NG
 #define NG 8
+#endif
+
+/*! Maximum number of time steps for climatological data. */
+#ifndef CT
+#define CT 12
+#endif
+
+/*! Maximum number of altitudes for climatological data
+    (JuMACS: 0...150 km at 1 km spacing). */
+#ifndef CZ
+#define CZ 151
+#endif
+
+/*! Maximum number of latitudes for climatological data
+    (JuMACS: 36 area-weighted 5-degree bands). */
+#ifndef CLAT
+#define CLAT 36
 #endif
 
 /*! Maximum number of LOS points. */
@@ -423,9 +500,10 @@ enum {
  *
  * @author Lars Hoffmann
  */
-#define ALLOC(ptr, type, n)				 \
+#define ALLOC(ptr, type, n)				 do { \
   if((ptr=calloc((size_t)(n), sizeof(type)))==NULL)      \
-    ERRMSG("Out of memory!");
+    ERRMSG("Out of memory!"); \
+  } while (0)
 
 /**
  * @brief Compute brightness temperature from radiance.
@@ -566,6 +644,24 @@ enum {
 #define DOTP(a, b) (a[0]*b[0]+a[1]*b[1]+a[2]*b[2])
 
 /**
+ * @brief Compute floating-point remainder.
+ *
+ * Returns the floating-point remainder of `x` divided by `y`, computed
+ * as `x - (int) (x / y) * y`. The result has the same sign as `x`.
+ *
+ * @param[in] x Dividend.
+ * @param[in] y Divisor.
+ *
+ * @return The floating-point remainder of x divided by y.
+ *
+ * @note Macro substitutes `fmod()` to ensure GPU compatibility.
+ *
+ * @author Lars Hoffmann
+ */
+#define FMOD(x, y)				\
+  ((x) - (int) ((x) / (y)) * (y))
+
+/**
  * @brief Read binary data from a file.
  *
  * Reads `size` elements of type `type` from the file stream `out` into
@@ -583,10 +679,10 @@ enum {
  *
  * @author Lars Hoffmann
  */
-#define FREAD(ptr, type, size, out) { \
+#define FREAD(ptr, type, size, out) do { \
     if(fread(ptr, sizeof(type), size, out)!=size) \
       ERRMSG("Error while reading!"); \
-  }
+  } while (0)
 
 /**
  * @brief Write binary data to a file.
@@ -606,10 +702,10 @@ enum {
  *
  * @author Lars Hoffmann
  */
-#define FWRITE(ptr, type, size, out) { \
+#define FWRITE(ptr, type, size, out) do { \
     if(fwrite(ptr, sizeof(type), size, out)!=size) \
       ERRMSG("Error while writing!"); \
-  }
+  } while (0)
 
 /**
  * @brief Compute linear interpolation.
@@ -702,11 +798,11 @@ enum {
  *
  * @author Lars Hoffmann
  */
-#define NC(cmd) {				     \
+#define NC(cmd) do {				     \
     int nc_result=(cmd);			     \
     if(nc_result!=NC_NOERR)			     \
       ERRMSG("%s", nc_strerror(nc_result));	     \
-  }
+  } while (0)
 
 /**
  * @brief Define a NetCDF variable with attributes.
@@ -732,7 +828,7 @@ enum {
  * @author Lars Hoffmann
  */
 
-#define NC_DEF_VAR(varname, type, ndims, dims, long_name, units, level, quant) { \
+#define NC_DEF_VAR(varname, type, ndims, dims, long_name, units, level, quant) do { \
     NC(nc_def_var(ncid, varname, type, ndims, dims, &varid));		\
     NC(nc_put_att_text(ncid, varid, "long_name", strnlen(long_name, LEN), long_name)); \
     NC(nc_put_att_text(ncid, varid, "units", strnlen(units, LEN), units)); \
@@ -742,7 +838,7 @@ enum {
       /* unsigned int ulevel = (unsigned int)level; */			\
       /* NC(nc_def_var_filter(ncid, varid, 32015, 1, (unsigned int[]){ulevel})); */ \
     }									\
-  }
+  } while (0)
 
 /**
  * @brief Enable quantization for the current NetCDF variable.
@@ -784,7 +880,7 @@ enum {
  *
  * @author Lars Hoffmann
  */
-#define NC_GET_DOUBLE(varname, ptr, force) {			\
+#define NC_GET_DOUBLE(varname, ptr, force) do {			\
     if(force) {							\
       NC(nc_inq_varid(ncid, varname, &varid));			\
       NC(nc_get_var_double(ncid, varid, ptr));			\
@@ -794,7 +890,7 @@ enum {
       } else							\
 	WARN("netCDF variable %s is missing!", varname);	\
     }								\
-  }
+  } while (0)
 
 /**
  * @brief Inquire the length of a dimension in a NetCDF file.
@@ -813,7 +909,7 @@ enum {
  *
  * @author Lars Hoffmann
  */
-#define NC_INQ_DIM(dimname, ptr, min, max, check) {       \
+#define NC_INQ_DIM(dimname, ptr, min, max, check) do {       \
     int dimid; size_t naux;				  \
     NC(nc_inq_dimid(ncid, dimname, &dimid));		  \
     NC(nc_inq_dimlen(ncid, dimid, &naux));		  \
@@ -821,7 +917,7 @@ enum {
     if (check)		                                  \
       if ((*ptr) < (min) || (*ptr) > (max))		  \
         ERRMSG("Dimension %s is out of range!", dimname); \
-  }
+  } while (0)
 
 /**
  * @brief Write double precision data to a NetCDF variable.
@@ -837,14 +933,14 @@ enum {
  *
  * @author Lars Hoffmann
  */
-#define NC_PUT_DOUBLE(varname, ptr, hyperslab) {		\
+#define NC_PUT_DOUBLE(varname, ptr, hyperslab) do {		\
     NC(nc_inq_varid(ncid, varname, &varid));			\
     if(hyperslab) {						\
       NC(nc_put_vara_double(ncid, varid, start, count, ptr));	\
     } else {							\
       NC(nc_put_var_double(ncid, varid, ptr));			\
     }								\
-  }
+  } while (0)
 
 /**
  * @brief Write a float array to a NetCDF file.
@@ -861,14 +957,14 @@ enum {
  *
  * @author Lars Hoffmann
  */
-#define NC_PUT_FLOAT(varname, ptr, hyperslab) {			\
+#define NC_PUT_FLOAT(varname, ptr, hyperslab) do {			\
     NC(nc_inq_varid(ncid, varname, &varid));			\
     if(hyperslab) {						\
       NC(nc_put_vara_float(ncid, varid, start, count, ptr));	\
     } else {							\
       NC(nc_put_var_float(ncid, varid, ptr));			\
     }								\
-  }
+  } while (0)
 
 /**
  * @brief Write integer data to a NetCDF variable.
@@ -884,14 +980,14 @@ enum {
  *
  * @author Lars Hoffmann
  */
-#define NC_PUT_INT(varname, ptr, hyperslab) {			\
+#define NC_PUT_INT(varname, ptr, hyperslab) do {			\
     NC(nc_inq_varid(ncid, varname, &varid));			\
     if(hyperslab) {						\
       NC(nc_put_vara_int(ncid, varid, start, count, ptr));	\
     } else {							\
       NC(nc_put_var_int(ncid, varid, ptr));			\
     }								\
-  }
+  } while (0)
 
 /**
  * @brief Add a text attribute to a NetCDF variable.
@@ -906,10 +1002,10 @@ enum {
  *
  * @author Lars Hoffmann
  */
-#define NC_PUT_ATT(varname, attname, text) {				\
+#define NC_PUT_ATT(varname, attname, text) do {				\
     NC(nc_inq_varid(ncid, varname, &varid));				\
     NC(nc_put_att_text(ncid, varid, attname, strnlen(text, LEN), text)); \
-  }
+  } while (0)
 
 /**
  * @brief Add a global text attribute to a NetCDF file.
@@ -923,8 +1019,9 @@ enum {
  *
  * @author Lars Hoffmann
  */
-#define NC_PUT_ATT_GLOBAL(attname, text)				\
-  NC(nc_put_att_text(ncid, NC_GLOBAL, attname, strnlen(text, LEN), text));
+#define NC_PUT_ATT_GLOBAL(attname, text)				do { \
+  NC(nc_put_att_text(ncid, NC_GLOBAL, attname, strnlen(text, LEN), text)); \
+  } while (0)
 
 /**
  * @brief Convert noise-equivalent spectral radiance (NESR) to
@@ -1187,7 +1284,7 @@ enum {
  * @see timer_group, PRINT_TIMERS
  */
 #define SELECT_TIMER(id, group) \
-  {timer_group(id, group, 0);}
+  do {timer_group(id, group, 0);} while (0)
 
 /**
  * @brief Print aggregated timer statistics.
@@ -1197,7 +1294,7 @@ enum {
  * @see timer_group, SELECT_TIMER
  */
 #define PRINT_TIMERS \
-  {timer_group("END", "END", 1);}
+  do {timer_group("END", "END", 1);} while (0)
 
 /**
  * @brief Tokenize a string and parse a variable.
@@ -1283,14 +1380,14 @@ enum {
  * 
  * @author Lars Hoffmann
  */
-#define LOG(level, ...) {						\
+#define LOG(level, ...) do {						\
     if(level >= 2)							\
       printf("  ");							\
     if(level <= LOGLEV) {						\
       printf(__VA_ARGS__);						\
       printf("\n");							\
     }									\
-  }
+  } while (0)
 
 /*!
  * \brief Print a warning message with contextual information.
@@ -1320,10 +1417,10 @@ enum {
  * 
  * @author Lars Hoffmann
  */
-#define WARN(...) {							\
+#define WARN(...) do {							\
     printf("\nWarning (%s, %s, l%d): ", __FILE__, __func__, __LINE__);	\
     LOG(0, __VA_ARGS__);						\
-  }
+  } while (0)
 
 /*!
  * \brief Print an error message with contextual information and terminate the program.
@@ -1353,11 +1450,11 @@ enum {
  * 
  * @author Lars Hoffmann
  */
-#define ERRMSG(...) {							\
+#define ERRMSG(...) do {							\
     printf("\nError (%s, %s, l%d): ", __FILE__, __func__, __LINE__);	\
     LOG(0, __VA_ARGS__);						\
     exit(EXIT_FAILURE);							\
-  }
+  } while (0)
 
 /*!
  * \brief Print the value of a variable with contextual information.
@@ -1388,9 +1485,10 @@ enum {
  * 
  * @author Lars Hoffmann
  */
-#define PRINT(format, var)						\
+#define PRINT(format, var)						do { \
   printf("Print (%s, %s, l%d): %s= "format"\n",				\
-	 __FILE__, __func__, __LINE__, #var, var);
+	 __FILE__, __func__, __LINE__, #var, var); \
+  } while (0)
 
 /* ------------------------------------------------------------
    Structs...
@@ -1448,6 +1546,51 @@ typedef struct {
   double sfeps[NSF];
 
 } atm_t;
+
+/*! JuMACS climatology on a fixed grid. Monthly zonal mean fields on the
+   JuMACS (altitude, lat) grid, stored in fixed-size arrays only, such that
+   the structure can be copied to a compute device as a whole. The fields
+   are defined for month < CT, altitude < nalt, and lat < nlat. The month
+   index is associated with the climatological time coordinates time, given
+   as seconds into a year of 365.25 days. */
+typedef struct {
+  /*! Number of altitude levels. */
+  int nalt;
+
+  /*! Number of latitude bands. */
+  int nlat;
+
+  /*! Number of climatological time coordinates. */
+  int ntime;
+
+  /*! Altitude grid [km]. */
+  double alt[CZ];
+
+  /*! Latitude grid [deg]. */
+  double lat[CLAT];
+
+  /*! Climatological time coordinates [s into year]. */
+  double time[CT];
+
+  /*! Temperature [K]. */
+  double t[CT][CZ][CLAT];
+
+  /*! Model pressure [Pa]. */
+  double p[CT][CZ][CLAT];
+
+  /*! Volume mixing ratio [ppv]. */
+  double q[NG][CT][CZ][CLAT];
+
+  /*! Set if a temperature field was read. */
+  int has_t;
+
+  /*! Set if a pressure field was read. */
+  int has_p;
+
+  /*! Set for each emitter with a field read. */
+  int has_q[NG];
+
+} clim_t;
 
 /**
  * @brief Control parameters.
@@ -1511,6 +1654,9 @@ typedef struct {
 
   /*! Look-up table file format (1=ASCII, 2=binary, 3=netCDF). */
   int tblfmt;
+
+  /*! Climatological data file ("-" = built-in climatology). */
+  char climfile[LEN];
 
   /*! Atmospheric data file format (1=ASCII, 2=binary, 3=netCDF). */
   int atmfmt;
@@ -1607,6 +1753,9 @@ typedef struct {
 
   /*! Path to RFM binary. */
   char rfmbin[LEN];
+
+  /*! Base directory for temporary RFM working directories. */
+  char rfmtmp[LEN];
 
   /*! HITRAN file for RFM. */
   char rfmhit[LEN];
@@ -2136,6 +2285,9 @@ void cart2geo(
  * for atmospheric modeling and radiative transfer calculations.
  *
  * @param[in]  ctl  Control parameters structure.
+ * @param[in]  clim Pre-loaded JuMACS climatology to apply, or NULL to use
+ *                  only the built-in climatology. The structure is treated
+ *                  as read-only and remains owned by the caller.
  * @param[out] atm  Atmospheric state structure to be populated with
  *                  climatological data.
  *
@@ -2143,6 +2295,142 @@ void cart2geo(
  */
 void climatology(
   const ctl_t * ctl,
+  const clim_t * clim,
+  atm_t * atm);
+
+/**
+ * @brief Reads and validates one JuMACS climatology field.
+ *
+ * Reads the NetCDF variable @a varname from an open JuMACS climatology
+ * file into a fixed-size field array. The variable must be
+ * three-dimensional with dimension order (month, altitude, lat). The
+ * complete field is read in a single nc_get_var_double() call into a
+ * compact temporary buffer and then copied into the used index range
+ * of the padded field array.
+ *
+ * @param[in]  filename   Name of the climatology file (for error messages).
+ * @param[in]  varname    Name of the NetCDF variable to read.
+ * @param[in]  ncid       NetCDF file ID of the open climatology file.
+ * @param[in]  dim_month  NetCDF ID of the month dimension.
+ * @param[in]  dim_alt    NetCDF ID of the altitude dimension.
+ * @param[in]  dim_lat    NetCDF ID of the lat dimension.
+ * @param[in]  nalt       Number of altitude levels actually present.
+ * @param[in]  nlat       Number of latitude bands actually present.
+ * @param[out] field      Fixed-size field array receiving the data.
+ * @param[out] vmin       Minimum value over the actually read grid.
+ * @param[out] vmax       Maximum value over the actually read grid.
+ * @return 1 if the variable was found and read, 0 if it is missing.
+ *
+ * @note Aborts with an error message if the variable exists but is
+ *       malformed or contains non-finite values.
+ *
+ * @author Lars Hoffmann
+ */
+int read_clim_field(
+  const char *filename,
+  const char *varname,
+  const int ncid,
+  const int dim_month,
+  const int dim_alt,
+  const int dim_lat,
+  const int nalt,
+  const int nlat,
+  double field[CT][CZ][CLAT],
+  double *vmin,
+  double *vmax);
+
+/**
+ * @brief Interpolates a JuMACS climatology field onto atmospheric profiles.
+ *
+ * Trilinearly interpolates a monthly zonal mean field from the JuMACS
+ * (altitude, lat) grid onto the altitude and latitude of each atmospheric
+ * profile point and overwrites the output array. In time, the field is
+ * interpolated linearly between the fixed climatological monthly center
+ * times on a 365.25-day year, with a cyclic wrap-around between December
+ * and January.
+ * Latitude is clamped at the outermost JuMACS band centers, altitude at
+ * the lowest JuMACS level. Profile points above the top of the JuMACS
+ * grid are held, blended towards the built-in climatology, or extrapolated
+ * exponentially from the uppermost pressure levels, according to the policy.
+ *
+ * @param[in]  clim         JuMACS climatology providing the altitude and
+ *                          latitude grids.
+ * @param[in]  atm          Atmospheric state providing profile times,
+ *                          latitudes, and altitudes above the reference
+ *                          ellipsoid, in km.
+ * @param[in]  field        Climatology field on the JuMACS grid.
+ * @param[in]  top_policy   Top-boundary policy above the model top: 0
+ *                          blends towards the built-in climatology, 1
+ *                          keeps the JuMACS top-level value constant,
+ *                          2 blends towards the built-in climatology in
+ *                          logarithmic space where both values are
+ *                          strictly positive, 3 interpolates pressure in
+ *                          log space in all three coordinates and extrapolates
+ *                          it above the model top with the top-level scale
+ *                          height.
+ * @param[out] out          Output array of atm->np values to be
+ *                          overwritten.
+ *
+ * @author Lars Hoffmann
+ */
+void climatology_external_interp(
+  const clim_t * clim,
+  const atm_t * atm,
+  const double field[CT][CZ][CLAT],
+  const int top_policy,
+  double *out);
+
+/**
+ * @brief Reads a JuMACS climatology file into an allocated climatology
+ *        structure.
+ *
+ * Reads the JuMACS monthly zonal mean climatology from the file specified
+ * by the CLIM_FILE control parameter. The file is opened, validated, and
+ * closed within this routine. It must provide the dimensions month,
+ * altitude, and lat as well as coordinate variables of the same name.
+ * Fields are taken from NetCDF variables named after the quantity with
+ * a @c _mean suffix. A missing temperature field is an error, trace gas
+ * fields missing from the file are flagged by clim->has_q. Optional
+ * air_pressure_mean must declare units of Pa; when absent, built-in pressure
+ * is retained.
+ *
+ * @param[in] ctl  Control parameters providing the climatology file name
+ *                 and the emitter list.
+ *
+ * @return Pointer to an allocated and initialized @c clim_t structure, or
+ *         NULL if the CLIM_FILE control parameter is set to "-", in which
+ *         case only the built-in climatology is to be used.
+ *
+ * @note Aborts with an error message if the file cannot be opened or is
+ *       not a valid JuMACS climatology file.
+ *
+ * @note Memory for the returned structure is dynamically allocated and must
+ *       be released by the caller.
+ *
+ * @author Lars Hoffmann
+ */
+clim_t *read_clim(
+  const ctl_t * ctl);
+
+/**
+ * @brief Overwrites the built-in climatology with a JuMACS climatology.
+ *
+ * Replaces the built-in climatological temperature and trace gas volume
+ * mixing ratios of all atmospheric profile points by the interpolated
+ * values of the given JuMACS climatology. Species not mapped to a JuMACS
+ * variable, and fields missing from the climatology, retain their
+ * built-in values. Model pressure overwrites built-in pressure where
+ * available and extends exponentially above the model top.
+ *
+ * @param[in]  ctl  Control parameters providing the emitter list.
+ * @param[in]  clim JuMACS climatology to interpolate from.
+ * @param[out] atm  Atmospheric state to be updated in place.
+ *
+ * @author Lars Hoffmann
+ */
+void climatology_external(
+  const ctl_t * ctl,
+  const clim_t * clim,
   atm_t * atm);
 
 /**
@@ -2487,7 +2775,7 @@ int find_emitter(
  *
  * @return Forward-model status code, e.g. @ref FORMOD_STATUS_OK.
  *
- * @note The model type is selected via @ref ctl_t::formod:
+ * @note The model type is selected via @ref ctl_t::formod "FORMOD":
  *       - 0 or 1 → pencil-beam models (@ref formod_pencil)  
  *       - 2 → RFM line-by-line model (@ref formod_rfm)
  *
@@ -2616,7 +2904,7 @@ int formod_fov(
  *
  * @return @ref FORMOD_STATUS_OK, or the error status returned by @ref raytrace.
  *
- * @note Depending on @ref ctl_t::formod, this function calls either
+ * @note Depending on @ref ctl_t::formod "FORMOD", this function calls either
  *       @ref intpol_tbl_cga() (CGA) or @ref intpol_tbl_ega() (EGA)
  *       for gas absorption interpolation.  
  *       Surface effects include emission, reflection, and—if enabled—
@@ -2659,8 +2947,10 @@ int formod_pencil(
  * Limitations:
  * - Requires identical observer positions for all rays.
  * - Does not support extinction input data (atm->k must be zero everywhere).
- * - Uses temporary files in the current working directory (e.g., @c rfm.atm, @c rfm.drv,
- *   @c rad_*.asc, @c tra_*.asc) and removes them on completion.
+ * - Creates one private working directory per invocation beneath @c RFMTMP (or the
+ *   current directory if @c RFMTMP is @c -). Successful calls remove this directory;
+ *   failed RFM executions retain it for diagnostics.
+ * - RFM resolves relative executable and database paths from its working directory.
  *
  * @param[in]  ctl  Control and configuration parameters (RFM binary path, HITRAN/XSC settings,
  *                  channel definitions, flags such as refraction and continua).
@@ -2679,8 +2969,7 @@ int formod_pencil(
  * @note The surface temperature is taken as the temperature at the lowest altitude level
  *       of the atmospheric grid.
  *
- * @warning This function executes external commands via @c system(), and creates/removes files
- *          in the current working directory.
+ * @warning Absolute paths are recommended for @c RFMBIN, @c RFMHIT, and @c RFMXSC[i].
  *
  * @par Reference
  *   Dudhia, A., "The Reference Forward Model (RFM)", JQSRT 186, 243–253 (2017)
@@ -2955,7 +3244,7 @@ void intpol_tbl_cga(
  * @see ctl_t, tbl_t, los_t, intpol_tbl_u, intpol_tbl_eps, LIN, locate_irr, locate_reg
  * 
  * @note Implements the EGA variant of the forward model,
- *       selected when @ref ctl_t::formod = 1.
+ *       selected when @ref ctl_t::formod "FORMOD" = 1.
  *
  * @author Lars Hoffmann
  */
@@ -3137,9 +3426,10 @@ void kernel(
  * or wavenumber profiles that are not evenly spaced.
  *
  * @param[in] xx  Array of monotonic grid values (increasing or decreasing).
- * @param[in] n   Number of grid points.
+ * @param[in] n   Number of grid points (at least two).
  * @param[in] x   Target value to locate within the grid range.
  * @return Index `ilo` of the lower grid point surrounding `x`.
+ * @pre `n >= 2`; callers must provide at least two grid points.
  *
  * @details
  * - Uses a binary search algorithm with \f$ O(\log n) \f$ complexity.  
@@ -3149,8 +3439,8 @@ void kernel(
  *
  * @see LIN, LOGY, locate_reg, locate_tbl
  *
- * @warning Assumes `x` lies within the range of `xx`; no bounds checking
- *          beyond the first and last grid points is performed.
+ * @warning Values of `x` outside the grid are clamped to the first or last
+ *          interpolation interval.
  *
  * @author Lars Hoffmann
  */
@@ -3422,8 +3712,9 @@ void optimal_estimation(
  *
  * @return @ref FORMOD_STATUS_OK on success,
  *         @ref FORMOD_STATUS_OBSERVER_BELOW_SURFACE if the observer lies below
- *         the surface, or @ref FORMOD_STATUS_TOO_MANY_LOS_POINTS if the number
- *         of LOS points would exceed `NLOS`.
+ *         the surface, @ref FORMOD_STATUS_NO_ATMOSPHERE_INTERSECTION if no
+ *         atmospheric point is reached, or @ref FORMOD_STATUS_TOO_MANY_LOS_POINTS
+ *         if the number of LOS points would exceed `NLOS`.
  *
  * @details
  * - Integrates along the viewing ray starting at the observer position.
@@ -3445,8 +3736,8 @@ void optimal_estimation(
  * @see intpol_atm, tangent_point, formod_pencil, hydrostatic
  *
  * @warning
- * - Returns an error status if the observer is below the surface or the
- *   number of LOS points exceeds `NLOS`.
+ * - Returns an error status if the observer is below the surface, no
+ *   atmospheric point is reached, or the number of LOS points exceeds `NLOS`.
  * - Requires that the atmosphere includes z = 0.
  * - Assumes monotonic altitude ordering in atmospheric data.
  *
@@ -4148,6 +4439,7 @@ void read_ret(
  *
  * @warning
  * - Aborts if the file cannot be opened or has an invalid header format.
+ * - Requires at least two spectral points.
  * - Aborts if the number of grid points exceeds `RFMNPTS`.
  * - Assumes ASCII format consistent with standard RFM `.asc` output.
  *

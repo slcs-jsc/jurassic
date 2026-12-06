@@ -1,87 +1,102 @@
 # Welcome to JURASSIC!
 
-The Juelich Rapid Spectral Simulation Code (JURASSIC) is a fast
-infrared radiative transfer model for the analysis of atmospheric
-remote sensing measurements.
+The Jülich Rapid Spectral Simulation Code (JURASSIC) is an open-source
+infrared radiative transfer and retrieval model for atmospheric remote
+sensing. It simulates atmospheric radiances and transmittances in the
+mid-infrared spectral region (approximately 3–20 µm) and is designed
+for research applications that require many repeated forward-model
+calculations, including satellite data analysis, retrieval development,
+and sensitivity studies.
 
-Designed specifically for atmospheric scientists and remote-sensing
-experts, JURASSIC delivers fast, accurate, and scalable infrared
-radiative transfer simulations. It is particularly well suited for
-large data volumes and high-performance computing (HPC) environments,
-enabling efficient processing without compromising physical accuracy.
-
-JURASSIC supports the simulation and interpretation of infrared
-spectra across a wide range of atmospheric conditions, making it a
-powerful tool for both research and operational applications.
+JURASSIC combines efficient radiative transfer approximations with
+precomputed spectroscopic lookup tables. It supports several viewing
+geometries and includes an integrated framework for retrieving
+atmospheric state variables from measured radiances.
 
 ![Infrared limb spectra for mid-latitude atmospheric conditions simulated with JURASSIC](img/spectra.png)
 
-## Features
+## Key features
 
-JURASSIC provides a comprehensive and efficient framework for infrared
-radiative transfer simulations, offering key capabilities to support
-research, operational, and development workflows:
+- **Infrared radiative transfer:** JURASSIC simulates atmospheric
+  radiances and transmittances for limb, nadir, zenith, and occultation
+  viewing geometries. The model supports satellite and other remote
+  sensing applications with different observation geometries.
 
-- **Efficient radiative transfer approximations**: JURASSIC implements
-    the Emissivity Growth Approximation (EGA) and the Curtis–Godson
-    Approximation (CGA) to model infrared radiative transfer. These
-    methods enable rapid yet accurate simulations of atmospheric
-    radiances and transmittances across a broad spectral range.
+- **Fast spectroscopic calculations:** The Emissivity Growth
+  Approximation (EGA) and Curtis–Godson Approximation (CGA) are
+  combined with precomputed emissivity lookup tables derived from
+  line-by-line spectroscopy. This approach reduces the cost of
+  repeated calculations for specified instrument channels and
+  atmospheric conditions.
 
-- **High-fidelity spectroscopy via lookup tables**: Band
-    transmittances are derived from pre-calculated lookup tables based
-    on detailed line-by-line spectroscopy. This approach maintains
-    spectroscopic accuracy while largely reducing computational cost,
-    making the model suitable for large-scale and near-real-time
-    applications.
+- **Atmospheric retrievals:** An integrated optimal estimation
+  framework retrieves atmospheric state variables, including
+  temperature and trace gas abundances, from radiance measurements.
+  Finite-difference Jacobians connect the forward model to iterative
+  inversion and sensitivity analysis.
 
-- **Optimal estimation retrieval framework**: In addition to forward
-    modelling, JURASSIC includes an optimal estimation retrieval
-    module for inverse modelling of atmospheric state variables. This
-    enables the derivation of geophysical parameters such as
-    temperature or trace gas volume mixing ratios from observed
-    radiances, providing a complete forward–inverse modelling system
-    within the same framework.
+- **Flexible research workflows:** Users can configure atmospheric
+  profiles, spectral channels, and observation geometries for
+  instrument-specific studies. NetCDF input and output support
+  exchange of atmospheric, radiance, and lookup-table data with
+  existing analysis workflows.
 
-- **Flexible configuration and modular design**: The model supports
-    customizable spectral bands, instrument configurations, and
-    atmospheric input fields, allowing users to integrate JURASSIC
-    into diverse workflows and existing analysis pipelines.
+- **Parallel execution:** OpenMP accelerates suitable calculations
+  on multicore systems, including independent forward-model and
+  Jacobian evaluations. Optional MPI task distribution supports
+  retrieval workloads with multiple independent cases on HPC systems.
 
-- **Validated against established reference models**: The model has
-    undergone extensive benchmarking and intercomparison studies with
-    leading radiative transfer codes such as KOPRA, RFM, and SARTA,
-    ensuring reliable performance and scientific credibility across a
-    wide range of atmospheric conditions.
+- **Open-source development:** The C implementation is distributed
+  under the GNU General Public License (GPL v3). Public source code,
+  tests, documentation, and versioned releases support reproducible
+  research and contributions from other developers.
 
-- **Parallel execution for HPC environments**: JURASSIC supports
-    workflow-level parallelism, OpenMP acceleration across the tool
-    suite, and MPI-based task distribution for retrieval workloads.
-    This enables efficient execution on multicore CPUs and HPC
-    clusters for large datasets and campaign-style processing.
-
-- **Open source and community oriented**: JURASSIC is distributed
-    under the GNU General Public License (GPL), fostering
-    transparency, collaboration, and community-driven development
-    within the atmospheric and remote sensing research community.
+The core model focuses on thermal-infrared radiative transfer.
+Accuracy and applicability depend on the chosen approximations,
+lookup tables, and observing configuration. See
+[Model assumptions and limitations](limitations.md) and
+[Scientific validation](validation.md) for details.
 
 ## Getting started
 
-If you are new to JURASSIC, start with the
-[Quickstart](quickstart.md), which walks you through installation,
-basic configuration, and a first simulation.
+New users can begin with the [Quickstart](quickstart.md), which
+introduces a first simulation. The [Installation](installation.md)
+guide covers the software requirements and setup. The
+[Configuration files](configuration.md) and
+[Running JURASSIC](running.md) chapters explain how to prepare
+and execute further calculations.
 
-## Citation
+## Explore the documentation
 
-If you use JURASSIC in your research, please cite the relevant
-publications listed in the [References](references.md).
+**Understand the model.** The [Overview](overview.md) introduces
+the software and its applications. [Physical background](theory.md)
+explains the radiative transfer approach, while
+[Retrieval theory](retrieval_theory.md) covers the inverse modelling
+framework.
+
+**Prepare and analyze simulations.** The user manual describes
+[Atmospheric data](atmospheric_data.md),
+[Radiance data](radiance_data.md), and
+[Spectroscopic data and lookup tables](lookup_tables.md).
+For larger workloads, consult [HPC workflows](hpc_workflows.md)
+and [Performance tuning](performance.md).
+
+**Develop or extend JURASSIC.** The
+[Developer manual](code-development.md) links to
+[Code structure](code_structure.md),
+[Building from source](building.md), and
+[Testing and code quality](testing.md).
+
+## Citation and contributions
+
+If you use JURASSIC in research, please consult the
+[References](references.md) for relevant publications.
+Source code, releases, and contribution guidelines are available in
+the [GitHub repository](https://github.com/slcs-jsc/jurassic).
+The JURASSIC JOSS manuscript is still under review and should not
+yet be cited as a published article.
 
 ## Contact
 
-We are interested in sharing JURASSIC for research
-applications. Please do not hesitate to contact us, if you have any
-questions or need support.
-
-Dr. Lars Hoffmann, <l.hoffmann@fz-juelich.de>
-
-Jülich Supercomputing Centre, Forschungszentrum Jülich
+Dr. Lars Hoffmann, <l.hoffmann@fz-juelich.de>  
+Jülich Supercomputing Centre, Forschungszentrum Jülich, Germany

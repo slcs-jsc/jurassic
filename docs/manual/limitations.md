@@ -26,6 +26,12 @@ represented in the core JURASSIC model.
     absorption plays a significant role unless dedicated extensions are
     employed.
 
+!!! note "Climatological input at high altitudes"
+    Climatological input may extend to high altitudes (e.g. JuMACS
+    products such as WACCM-X up to 150 km), but this does not imply that
+    the LTE assumption of the radiative transfer remains valid throughout
+    that altitude range. The validity limits stated above still apply.
+
 ---
 
 ## Spectral approximations
@@ -89,6 +95,14 @@ More sophisticated treatments of infrared scattering, including
 single- and multiple-scattering by clouds and aerosols, are **not**
 part of the core distribution but have been implemented in dedicated
 extensions.
+
+The core forward model includes an optional simplified surface-reflected
+solar term with `SFTYPE = 3`, but does not include atmospheric solar
+scattering. The default `SFTYPE = 2` omits that solar term. Daytime
+observations near the short-wavelength end of the supported range,
+especially around 3–5 µm, may need a more complete treatment of solar
+radiation and scattering; interpret core-model results there with this
+limitation in mind.
 
 !!! warning "Implication"
     Applications strongly affected by cloud or aerosol scattering require
