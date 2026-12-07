@@ -49,9 +49,18 @@ def chart(path, geometry, channels, metric="radiance", max_rows=1000):
                     "zenith": ("View-point latitude (°)", 6)}[geometry]
     ylabel = "Transmittance (–)" if metric == "transmittance" else (headers[10] if len(headers)>10 else "Radiance / brightness temperature")
     idx = 10+nd if metric == "transmittance" else 10
-    return {"x": data[:,xidx].tolist(), "xlabel": xlabel, "ylabel": ylabel,
-            "traces": [{"name": f"{ch} cm⁻¹", "y": data[:,idx+i].tolist()} for i,ch in enumerate(channels)],
-            "headers": headers, "metric": metric}
+    geometry_coords = data[:,xidx].tolist()
+    if geometry == "limb":
+        # Altitude is the vertical coordinate in atmospheric-science profiles.
+        # Each channel has its own horizontal values, so expose trace-level x.
+        traces = [{"name": f"{ch} cm⁻¹", "x": data[:,idx+i].tolist(),
+                   "y": geometry_coords} for i, ch in enumerate(channels)]
+        xlabel, ylabel = ylabel, xlabel
+    else:
+        traces = [{"name": f"{ch} cm⁻¹", "y": data[:,idx+i].tolist()}
+                  for i, ch in enumerate(channels)]
+    return {"x": geometry_coords, "xlabel": xlabel, "ylabel": ylabel,
+            "traces": traces, "headers": headers, "metric": metric}
 
 
 def rows_preview(path, max_rows=40):
@@ -95,3 +104,91 @@ def kernel_heatmap(path, quantity="TEMPERATURE", max_rows=110, max_altitudes=150
     return {"x": heights, "y": indexes,
             "z": [[values[i].get(z) for z in heights] for i in indexes],
             "xlabel":"Altitude (km)","ylabel":"Measurement index", "quantity":quantity}
+
+
+def kernel_choices(path):
+    """Discover the available Jacobians without loading the matrix into memory."""
+    from collections import defaultdict
+    measurements = defaultdict(set)
+    quantities = set()
+    with Path(path).open("r", errors="replace") as stream:
+        for line in stream:
+            if not line.strip() or line.lstrip().startswith("#"): continue
+            fields = line.split()
+            if len(fields) != 13: continue
+            try:
+                index = int(fields[0])
+                channel = float(fields[1])
+                altitude = float(fields[9])
+                value = float(fields[12])
+            except ValueError:
+                continue
+            if index < 0 or not all(np.isfinite(v) for v in (channel, altitude, value)):
+                continue
+            quantity = fields[7]
+            if not re.fullmatch(r"[A-Za-z0-9_]{1,60}", quantity): continue
+            quantities.add(quantity)
+            measurements[f"{channel:.4f}"].add(index)
+    if not measurements or not quantities:
+        raise ValueError("No valid Jacobian entries in kernel.tab")
+    order = {"TEMPERATURE": 0, "PRESSURE": 1}
+    return {"quantities": sorted(quantities, key=lambda q: (order.get(q, 2), q)),
+            "channels": sorted(measurements, key=float),
+            "observations": {channel: sorted(indices) for channel, indices in measurements.items()}}
+
+
+def kernel_selection(options, quantity=None, channel=None, observation=None):
+    """Validate requested quantities, channels, and measurement indices."""
+    quantity = quantity or ("TEMPERATURE" if "TEMPERATURE" in options["quantities"]
+                            else options["quantities"][0])
+    channel = channel or options["channels"][0]
+    if quantity not in options["quantities"]:
+        raise ValueError("Unknown Jacobian quantity")
+    if channel not in options["observations"]:
+        raise ValueError("Unknown Jacobian channel")
+    if observation is None or observation == "":
+        observation = options["observations"][channel][0]
+    try:
+        observation = int(observation)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("Invalid measurement index") from exc
+    if observation not in options["observations"][channel]:
+        raise ValueError("Measurement index unavailable for this channel")
+    return quantity, channel, observation
+
+
+def kernel_profile(path, quantity="TEMPERATURE", channel=None, observation=None, output="radiance"):
+    """Return a vertical Jacobian line profile: x=sensitivity, y=atmospheric height.
+
+    Index in column 1 is the *measurement-space* index, not necessarily the
+    observation number when a simulation has multiple spectral channels.
+    """
+    options = kernel_choices(path)
+    quantity, channel, observation = kernel_selection(options, quantity, channel, observation)
+    values = {}
+    with Path(path).open("r", errors="replace") as stream:
+        for line in stream:
+            if not line.strip() or line.lstrip().startswith("#"): continue
+            f = line.split()
+            if len(f) != 13 or f[7] != quantity: continue
+            try:
+                i = int(f[0]); ch = float(f[1]); z = float(f[9]); x = float(f[12])
+            except ValueError:
+                continue
+            if i == observation and f"{ch:.4f}" == channel and np.isfinite(z) and np.isfinite(x):
+                values[z] = x
+    if not values:
+        raise ValueError(f"No Jacobian values for {quantity} at {channel} cm⁻¹, measurement {observation}")
+    heights = sorted(values)
+    # Units: output radiance or brightness temperature per input-model unit.
+    state_units = {"TEMPERATURE": "K", "PRESSURE": "hPa"}
+    if quantity.startswith("EXTINCT_WINDOW_"):
+        unit = "km⁻¹"
+    else:
+        unit = state_units.get(quantity, "volume mixing ratio")
+    value_name = "Brightness temperature" if output == "bbt" else "Radiance"
+    xlabel = f"∂{value_name}/∂{quantity} (per {unit}; JURASSIC units)"
+    return {"xlabel": xlabel, "ylabel": "Atmospheric altitude (km)",
+            "quantity": quantity, "channel": channel, "observation": observation,
+            "metric": "kernel", "traces": [{"name": f"{quantity} · {channel} cm⁻¹ · measurement {observation}",
+                                       "x": [values[z] for z in heights], "y": heights}]}

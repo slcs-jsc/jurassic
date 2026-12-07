@@ -13,7 +13,7 @@ from flask import Blueprint, Response, abort, current_app as app, jsonify, rende
 from werkzeug.utils import secure_filename
 from .catalog import NAME, compatible, datasets, scan_family
 from .configuration import import_form, make_control, normalize
-from .parsers import atmospheric_chart, chart, rows_preview, summary, kernel_heatmap
+from .parsers import atmospheric_chart, chart, rows_preview, summary, kernel_choices, kernel_selection, kernel_profile
 from .settings import SETTINGS
 
 bp = Blueprint("main", __name__)
@@ -113,7 +113,7 @@ def get_params(payload):
     dataset_id = str(payload.get("dataset", ""))
     ds = datasets(app).get(dataset_id)
     if not ds: raise ValueError("Select an available spectroscopic dataset")
-    params = normalize(payload, ds)
+    params = normalize(payload, ds, app.config["JURASSIC_ROOT"])
     return params, ds
 
 
@@ -155,6 +155,8 @@ def create_run():
             payload = request.get_json(silent=True) or {}
             atmosphere = None
         params, ds = get_params(payload)
+        if atmosphere is not None and params["climatology"] != "built_in":
+            raise ValueError("Choose either a JuMACS climatology or a custom .tab atmospheric file, not both")
         if any(g not in SETTINGS["safe_gases"] for g in params["gases"]) and atmosphere is None:
             raise ValueError("Custom gases require an uploaded atmospheric profile containing matching gas columns")
         for exe in ("climatology",params["geometry"], "formod") + (("kernel",) if params["kernel"] else ()):
@@ -211,7 +213,20 @@ def run_plot_png(uid, metric):
 
     run_dir = output_dir(uid)
     plots = run_dir / "plots"
-    filename = metric + ("_dark" if theme == "dark" else "") + ".png"
+    if metric == "kernels":
+        try:
+            options = kernel_choices(run_dir / "kernel.tab")
+            quantity, channel, observation = kernel_selection(
+                options, request.args.get("quantity"), request.args.get("channel"),
+                request.args.get("observation"))
+        except (OSError, ValueError) as exc:
+            return issue(str(exc), 422)
+        # Unique names avoid serving old cached heatmaps for historical runs.
+        filename = f"kernel_profile_{quantity}_{channel.replace('.', '_')}_{observation}"
+        if theme == "dark": filename += "_dark"
+        filename += ".png"
+    else:
+        filename = metric + ("_dark" if theme == "dark" else "") + ".png"
     image = plots / filename
     if not image.is_file():
         with PLOT_LOCK:
@@ -225,7 +240,9 @@ def run_plot_png(uid, metric):
                     elif metric == "atmosphere":
                         render_atmosphere(run_dir / "atm.tab", run["parameters"]["gases"], temporary, theme)
                     else:
-                        render_kernel(run_dir / "kernel.tab", temporary, theme)
+                        render_kernel(run_dir / "kernel.tab", temporary, theme, quantity=quantity,
+                                      channel=channel, observation=observation,
+                                      output_mode=run["parameters"].get("output", "radiance"))
                     temporary.replace(image)
                 except (OSError, ValueError, RuntimeError, KeyError) as exc:
                     temporary.unlink(missing_ok=True)
@@ -297,10 +314,23 @@ def compare():
         item = repo().get(uid) if VALID_RUN.fullmatch(uid) else None
         if not item or item["status"] != "completed": return issue("All compared runs must be completed",409)
         data = chart(output_dir(uid) / "rad.tab",item["geometry"],item["parameters"]["channels"],metric)
-        if traces and xlabel != data["xlabel"]: return issue("Comparison requires the same geometry axis")
+        if traces and (xlabel, ylabel) != (data["xlabel"], data["ylabel"]):
+            return issue("Comparison requires matching geometry axes and physical units")
         xlabel, ylabel = data["xlabel"],data["ylabel"]
-        traces.extend({"name":f"{uid[:6]} · {t['name']}", "x":data["x"], "y":t["y"]} for t in data["traces"])
+        traces.extend({"name":f"{uid[:6]} · {t['name']}",
+                       "x":t.get("x", data["x"]), "y":t["y"]} for t in data["traces"])
     return jsonify({"xlabel":xlabel,"ylabel":ylabel,"traces":traces})
+
+
+@bp.route("/api/runs/<uid>/kernel/options")
+def kernel_options(uid):
+    item = repo().get(uid)
+    if not item: abort(404)
+    file = output_dir(uid) / "kernel.tab"
+    if item["status"] != "completed" or not file.is_file():
+        return issue("Kernel output not available", 409)
+    try: return jsonify(kernel_choices(file))
+    except (OSError, ValueError) as exc: return issue(str(exc), 422)
 
 
 @bp.route("/api/runs/<uid>/kernel")
@@ -308,9 +338,10 @@ def kernel_data(uid):
     item = repo().get(uid)
     if not item: abort(404)
     file = output_dir(uid) / "kernel.tab"
-    if item["status"] != "completed" or not file.is_file(): return issue("Kernel output not available", 409)
-    quantity = request.args.get("quantity", "TEMPERATURE")
-    if quantity not in ("TEMPERATURE", "PRESSURE") and quantity not in item["parameters"]["gases"]:
-        return issue("Unsupported sensitivity quantity")
-    try: return jsonify(kernel_heatmap(file, quantity=quantity))
-    except ValueError as exc: return issue(str(exc), 422)
+    if item["status"] != "completed" or not file.is_file():
+        return issue("Kernel output not available", 409)
+    try:
+        return jsonify(kernel_profile(file, request.args.get("quantity", "TEMPERATURE"),
+                                      request.args.get("channel"), request.args.get("observation"),
+                                      item["parameters"].get("output", "radiance")))
+    except (OSError, ValueError) as exc: return issue(str(exc), 422)

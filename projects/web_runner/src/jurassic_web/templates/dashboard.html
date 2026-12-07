@@ -67,6 +67,37 @@
             </div>
           </div>
           <div class="advanced-fields" id="advanced-fields" hidden>
+            <div class="geometry-advanced">
+              <div class="card-title">Observation Geometry Parameters <span class="hint" title="Controls are passed to the original JURASSIC geometry executable. Time is measured in seconds since 2000-01-01 00:00 UTC.">ⓘ</span></div>
+              <p class="subtle">Configure the geometry using the original model parameters. Defaults reproduce the JURASSIC example grids.</p>
+              <div id="geometry-parameters" class="geometry-parameter-grid" aria-live="polite"></div>
+              <p id="geometry-count" class="subtle" role="status"></p>
+            </div>
+            <div class="geometry-advanced" id="climatology-controls">
+              <div class="card-title">Atmospheric Climatology <span class="hint" title="The original climatology executable generates atm.tab. JuMACS data are checked-in NetCDF monthly means, not spectroscopic lookup tables.">ⓘ</span></div>
+              <label>Atmospheric source
+                <select id="climatology-select" class="neo-inset">
+                  <option value="built_in">JURASSIC built-in climatology (default)</option>
+                  <option value="emac">JuMACS — EMAC (1985–2014)</option>
+                  <option value="geosccm">JuMACS — GEOSCCM (1985–2014)</option>
+                  <option value="waccmx">JuMACS — WACCMX (1985–2014)</option>
+                </select>
+              </label>
+              <p id="climatology-help" class="subtle" role="status"></p>
+              <p class="subtle">Altitude and latitude define the generated atmospheric profile; the geometry's time range (T0/T1/DT) is shared with the climatology generator.</p>
+              <div id="climatology-parameters" class="geometry-parameter-grid"></div>
+              <label class="checkbox-line"><input id="clim-zsurf" type="checkbox">Refine near-surface altitude grid (CLIM_ZSURF)</label>
+            </div>
+            <div class="geometry-advanced" id="forward-model-controls">
+              <div class="card-title">Forward Model Approximation <span class="hint" title="JURASSIC uses CGA (FORMOD=0) or EGA (FORMOD=1). External RFM (FORMOD=2) requires a separately configured executable and is not offered here.">ⓘ</span></div>
+              <label>Radiative-transfer approximation (FORMOD)
+                <select id="formod-select" class="neo-inset" aria-label="Forward model approximation">
+                  <option value="1" selected>EGA — Emissivity Growth Approximation (default)</option>
+                  <option value="0">CGA — Curtis–Godson Approximation</option>
+                </select>
+              </label>
+              <p class="subtle">EGA and CGA use the original JURASSIC lookup tables. External RFM (FORMOD=2) is not enabled; it requires additional software.</p>
+            </div>
             <label>Vertical step (RAYDZ) <input id="raydz" class="neo-inset" type="number" value="0.1" min="0.01" max="5" step="0.01"></label>
             <label class="checkbox-line"><input id="refrac" type="checkbox" checked>Enable atmospheric refraction</label>
             <label>Custom atmosphere (.tab) <input type="file" id="atmosphere-file" accept=".tab,text/plain"></label>
@@ -100,6 +131,11 @@
             </div>
             <div class="chart-card neo-inset"><div class="chart-head"><h3 id="chart-title"><svg class="accent-icon"><use href="#i-chart"/></svg> Radiance vs. Viewing Geometry</h3>
               <div class="icon-actions"><button type="button" id="chart-interactive" class="btn chart-mode-btn" aria-pressed="false" title="Switch between saved PNG and interactive graph">Interactive</button><button id="chart-expand" class="icon-btn" title="Expand chart">⛶</button><button id="chart-download" class="icon-btn" title="Export PNG"><svg><use href="#i-download"/></svg></button></div>
+              </div>
+              <div id="kernel-controls" class="kernel-controls" hidden>
+                <label>Quantity <select id="kernel-quantity" aria-label="Jacobian quantity"></select></label>
+                <label>Channel <select id="kernel-channel" aria-label="Spectral channel"></select></label>
+                <label>Measurement <select id="kernel-observation" aria-label="Measurement index"></select></label>
               </div>
               <div id="plot" role="img" aria-label="Scientific results chart"></div>
               <div id="chart-note" class="chart-note">Illustrative preview · Run a simulation to display actual data.</div>

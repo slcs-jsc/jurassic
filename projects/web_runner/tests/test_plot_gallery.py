@@ -41,3 +41,24 @@ def test_legacy_run_regenerates_missing_images(client, headers, app):
     assert result.status_code==200
     assert (folder/'atmosphere.png').is_file()
     assert client.get(f'/api/runs/{uid}/plot/kernels.png').status_code==404
+
+
+def test_limb_saved_plot_uses_vertical_altitude(tmp_path, monkeypatch):
+    from jurassic_web import plotting
+    path = tmp_path / 'rad.tab'
+    path.write_text('0 700 0 0 0 0 27 3 0 0 251 0.50\n')
+    captured = {}
+
+    def capture(fig, output):
+        ax = fig.axes[0]
+        captured['x_label'] = ax.get_xlabel()
+        captured['y_label'] = ax.get_ylabel()
+        captured['x'] = list(ax.lines[0].get_xdata())
+        captured['y'] = list(ax.lines[0].get_ydata())
+        plotting.plt.close(fig)
+
+    monkeypatch.setattr(plotting, '_save', capture)
+    plotting.render_chart(path, {'geometry': 'limb', 'channels': ['792.0000'],
+                                 'output': 'radiance'}, 'radiance', tmp_path / 'plot.png')
+    assert captured == {'x_label': 'Radiance / brightness temperature',
+                        'y_label': 'Tangent altitude (km)', 'x': [251.0], 'y': [3.0]}

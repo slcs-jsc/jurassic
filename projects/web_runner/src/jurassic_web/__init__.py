@@ -17,6 +17,7 @@ def create_app(test_config=None):
     instance = Path(os.environ.get("JURASSIC_WEB_INSTANCE", str(basedir / "instance"))).resolve()
     app.config.update(
         JURASSIC_ROOT=jurassic_root,
+        JURASSIC_LUT_ROOT=os.environ.get("JURASSIC_LUT_ROOT", ""),
         INSTANCE_DIR=instance,
         MAX_CONTENT_LENGTH=190 * 1024 * 1024,
         RUN_TIMEOUT=int(os.environ.get("JURASSIC_WEB_TIMEOUT", "180")),

@@ -6,7 +6,38 @@
   const csrf = document.querySelector('meta[name="csrf-token"]').content;
   const state = { catalog: {}, dataset: 'airs', geometry: 'nadir', gases: ['CO2'], channels: [], runs: [],
                   active: null, view: 'plots', metric: 'radiance', section: 'simulation', poller: null, output: 'bbt',
-                  plotMode: 'image', plotRequest: 0 };
+                  plotMode: 'image', plotRequest: 0, kernelCache: {}, kernelSelection: {}, kernelRun: null };
+  const GEOMETRY_FIELDS = {
+    nadir: [
+      ['T0','Start time (s)',0,-1e9,1e9,1], ['T1','End time (s)',0,-1e9,1e9,1],
+      ['DT','Time spacing (s)',1,0.001,31536000,0.1], ['OBSZ','Observer altitude (km)',700,1,2000,1],
+      ['LAT0','Start latitude (°)',-8.01,-90,90,0.01], ['LAT1','End latitude (°)',8.01,-90,90,0.01],
+      ['DLAT','Latitude spacing (°)',0.18,0.001,180,0.01]
+    ],
+    limb: [
+      ['T0','Start time (s)',0,-1e9,1e9,1], ['T1','End time (s)',0,-1e9,1e9,1],
+      ['DT','Time spacing (s)',1,0.001,31536000,0.1], ['OBSZ','Observer altitude (km)',780,1,2000,1],
+      ['Z0','Min. tangent altitude (km)',3,0,2000,1], ['Z1','Max. tangent altitude (km)',68,0,2000,1],
+      ['DZ','Tangent altitude spacing (km)',1,0.001,200,0.1]
+    ],
+    zenith: [
+      ['T0','Start time (s)',0,-1e9,1e9,1], ['T1','End time (s)',0,-1e9,1e9,1],
+      ['DT','Time spacing (s)',1,0.001,31536000,0.1], ['OBSZ','Observer altitude (km)',0,0,2000,1],
+      ['VPZ','View-point altitude (km)',700,0,2000,1],
+      ['THETA0','Start zenith angle (°)',-90,-90,90,1],
+      ['THETA1','End zenith angle (°)',90,-90,90,1],
+      ['DTHETA','Zenith angle spacing (°)',3,0.001,180,1]
+    ]
+  };
+  const geometryValues = Object.fromEntries(Object.entries(GEOMETRY_FIELDS).map(([g,fields])=>
+    [g,Object.fromEntries(fields.map(([key,,initial])=>[key,initial]))]));
+  const CLIM_FIELDS = [
+    ['CLIM_Z0','Profile minimum altitude (km)',0,0,120,1],
+    ['CLIM_Z1','Profile maximum altitude (km)',90,0,120,1],
+    ['CLIM_DZ','Profile vertical spacing (km)',1,0.1,20,0.1],
+    ['CLIM_LAT','Profile latitude (°)',0,-90,90,1]
+  ];
+  const climValues = Object.fromEntries(CLIM_FIELDS.map(([key,,value])=>[key,value]));
   const escapeHtml = (x) => String(x).replace(/[&<>"']/g, (v) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[v]));
   const text = (id, value) => { if ($(id)) $(id).textContent = String(value); };
   let toastTimer;
@@ -73,19 +104,66 @@
     $$('input[name="output"]').forEach(e=>e.checked=e.value===state.output);
     resetSelections(); paintSetup();
   }
+  function renderGeometryFields(){
+    const fields=GEOMETRY_FIELDS[state.geometry];
+    $('geometry-parameters').innerHTML=fields.map(([key,label,initial,min,max,step])=>
+      `<label>${escapeHtml(label)} (${key})<input type="number" class="neo-inset" data-geometry-key="${key}" min="${min}" max="${max}" step="${step}" value="${escapeHtml(geometryValues[state.geometry][key])}"></label>`).join('');
+    $$('#geometry-parameters input').forEach(el=>el.addEventListener('input',()=>{
+      geometryValues[state.geometry][el.dataset.geometryKey]=el.value;
+      updateGeometryCount();
+    }));
+    updateGeometryCount();
+  }
+  function updateGeometryCount(){
+    const v=geometryValues[state.geometry];
+    const spans=state.geometry==='nadir'?['LAT0','LAT1','DLAT']:
+      state.geometry==='limb'?['Z0','Z1','DZ']:['THETA0','THETA1','DTHETA'];
+    const count=(a,b,d)=>Number.isFinite(+a)&&Number.isFinite(+b)&&Number.isFinite(+d)&&(+d)>0&&(+b)>=(+a)
+      ?Math.floor(((+b)-(+a))/(+d)+1e-9)+1:NaN;
+    const total=count(v.T0,v.T1,v.DT)*count(v[spans[0]],v[spans[1]],v[spans[2]]);
+    const node=$('geometry-count');
+    node.textContent=Number.isFinite(total)?`Estimated observation rays: ${total} (maximum 500)`:
+      'Enter valid ranges and positive spacing to preview the number of rays.';
+    node.classList.toggle('warning',!Number.isFinite(total)||total>500);
+  }
+  function renderClimatologyFields(){
+    $('climatology-parameters').innerHTML=CLIM_FIELDS.map(([key,label,initial,min,max,step])=>
+      `<label>${escapeHtml(label)} (${key})<input type="number" class="neo-inset" data-clim-key="${key}" min="${min}" max="${max}" step="${step}" value="${escapeHtml(climValues[key])}"></label>`).join('');
+    $$('#climatology-parameters input').forEach(el=>el.addEventListener('input',()=>{
+      climValues[el.dataset.climKey]=el.value;
+    }));
+  }
+  function updateClimatologySelection(){
+    const selected=$('climatology-select').value;
+    text('climatology-help',selected==='built_in'?
+      'Standard JURASSIC climatology (CLIM_FILE = -). Use a custom .tab below to override atmospheric generation.':
+      'JuMACS monthly-mean NetCDF data will be interpolated by the original C climatology tool. An uploaded .tab profile cannot be combined with JuMACS.');
+  }
   function resetSelections() {
     const ds=currentDataset();
-    state.channels=allChannels(ds);
+    const channelList=allChannels(ds);
+    if(ds?.format===3){
+      // Large instrument LUT catalogs may contain hundreds of channels.
+      // Start with a single compatible gas/channel combination.
+      state.channels=channelList.length?[channelList.includes('792.0000')?'792.0000':channelList[0]]:[];
+      const available=state.channels.length?Object.keys(ds.channels[state.channels[0]].gases):[];
+      state.gases=['CCl4','CO2','H2O','O3',...available].filter(g=>available.includes(g)).slice(0,1);
+      return;
+    }
+    state.channels=channelList;
     const gasList=allGases(ds);
     state.gases=state.dataset==='airs'?gasList.filter(g=>g==='CO2'):gasList.filter(g=>['CO2','H2O','O3'].includes(g));
     if(!state.gases.length && gasList.length) state.gases=[gasList[0]];
   }
   function paintSetup() {
     $$('#geometry-options button').forEach(el=>el.classList.toggle('selected',el.dataset.geometry===state.geometry));
+    renderGeometryFields();
     const select=$('dataset-select');
     select.replaceChildren();
     Object.entries(state.catalog).forEach(([key,ds])=>{
-      const opt=new Option(`${ds.label} (${allChannels(ds).join(' / ')} cm⁻¹)`,key);
+      const channels=allChannels(ds);
+      const channelText=channels.length>8?`${channels.length} channels · ${channels[0]}–${channels[channels.length-1]} cm⁻¹`:`${channels.join(' / ')} cm⁻¹`;
+      const opt=new Option(`${ds.label} (${channelText})`,key);
       select.add(opt);
     });
     select.value=state.dataset;
@@ -112,14 +190,16 @@
       const item=ds.channels[ch];if(!item)continue;
       for(const gas of state.gases) if(!item.gases[gas]?.data) warnings.push(`${gas} at ${ch} cm⁻¹ has no numerical lookup-table data.`);
     }
-    if(state.gases.some(g=>!['CO2','H2O','O3','F11','CCl4'].includes(g)))warnings.push('Custom gas selected: upload a matching atmosphere in Advanced Mode.');
+    if(state.gases.some(g=>!['CO2','H2O','O3','F11','CCl4'].includes(g)))warnings.push('Custom gas selected: upload a matching atmosphere in Advanced Mode (JuMACS species availability is not assumed).');
     const note=$('compatibility-note');
     note.classList.toggle('warning',warnings.length>0);
     note.textContent=warnings.length?warnings.slice(0,3).join('  ·  '):'Dataset choices have matching numeric lookup-table files. Scientific suitability is not guaranteed.';
   }
   function parameters() {
-    return {geometry:state.geometry,dataset:state.dataset,gases:state.gases,channels:state.channels,
+    return {geometry:state.geometry,geometry_params:geometryValues[state.geometry],climatology:$('climatology-select').value,
+      clim_params:{...climValues,CLIM_ZSURF:$('clim-zsurf').checked?1:0},dataset:state.dataset,gases:state.gases,channels:state.channels,
       output:document.querySelector('input[name="output"]:checked').value,
+      formod:Number($('formod-select').value),
       rayds:parseFloat($('rayds').value),raydz:parseFloat($('raydz').value),
       refrac:$('refrac').checked,kernel:$('kernel').checked};
   }
@@ -171,7 +251,7 @@
     text('run-duration',r.duration?`${r.duration.toFixed(1)} s`:'In progress');
     text('run-date',new Date(r.created_at).toLocaleString());
     const p=r.parameters;
-    $('run-summary').innerHTML=[['Geometry',p.geometry],['Dataset',p.dataset],['Gases',p.gases.join(', ')],['Channels',p.channels.join(', ')+' cm⁻¹']]
+    $('run-summary').innerHTML=[['Geometry',p.geometry],['Model',p.formod===0?'CGA':'EGA'],['Dataset',p.dataset],['Gases',p.gases.join(', ')],['Channels',p.channels.join(', ')+' cm⁻¹']]
       .map(([a,b])=>`<div><dt>${escapeHtml(a)}</dt><dd>${escapeHtml(b)}</dd></div>`).join('');
     const ready=r.status==='completed';
     $('downloads').innerHTML = (ready?[
@@ -212,17 +292,25 @@
     if(target==='plot' && $('plot').querySelector('img')) $('plot').replaceChildren();
     const palette=chartColors();
     const traces=data.traces.map((t,i)=>({x:t.x||data.x,y:t.y,type:'scatter',mode:'lines',name:t.name,
-      line:{width:3,color:colors[i%colors.length]},hovertemplate:'%{x:.3f} · %{y:.5g}<extra>%{fullData.name}</extra>'}));
+      line:{width:3,color:colors[i%colors.length]},hovertemplate:'%{x:.5g} · %{y:.5g}<extra>%{fullData.name}</extra>'}));
     const layout={...palette,xaxis:{...palette.xaxis,title:{text:data.xlabel||''},automargin:true},
       yaxis:{...palette.yaxis,title:{text:data.ylabel||''},automargin:true},
       margin:{l:72,r:12,t:12,b:56},legend:{orientation:'h',y:1.13,x:0.03,bgcolor:'rgba(0,0,0,0)',font:{size:11}},
-      showlegend:true,hovermode:'x unified'};
+      showlegend:true,hovermode:data.metric==='kernel'?'closest':'x unified'};
     Plotly.react(target,traces,layout,{responsive:true,displaylogo:false,scrollZoom:true});
     if(title)text('chart-title',title);
   }
   function plotUrl(uid, metric, download=false) {
     const name = document.documentElement.dataset.theme==='dark' ? 'dark' : 'light';
-    return `/api/runs/${encodeURIComponent(uid)}/plot/${encodeURIComponent(metric)}.png?theme=${name}${download?'&download=1':''}`;
+    const params=new URLSearchParams({theme:name});
+    if(metric==='kernels'){
+      const s=state.kernelSelection;
+      if(s.quantity)params.set('quantity',s.quantity);
+      if(s.channel)params.set('channel',s.channel);
+      if(s.observation!==undefined)params.set('observation',String(s.observation));
+    }
+    if(download)params.set('download','1');
+    return `/api/runs/${encodeURIComponent(uid)}/plot/${encodeURIComponent(metric)}.png?${params}`;
   }
   function showSavedImage(container, uid, metric, caption) {
     const holder=$(container);
@@ -244,6 +332,35 @@
     button.textContent=state.plotMode==='interactive'?'Saved PNG':'Interactive';
     button.title=state.plotMode==='interactive'?'Show saved Matplotlib image':'Switch to interactive Plotly chart';
   }
+  async function loadKernelOptions(uid) {
+    if(!state.kernelCache[uid])state.kernelCache[uid]=await api(`/api/runs/${uid}/kernel/options`);
+    const options=state.kernelCache[uid];
+    if(state.kernelRun!==uid){
+      state.kernelRun=uid;
+      state.kernelSelection={quantity:options.quantities.includes('TEMPERATURE')?'TEMPERATURE':options.quantities[0],
+        channel:options.channels[0],observation:options.observations[options.channels[0]][0]};
+    }
+    return options;
+  }
+  function paintKernelControls(options) {
+    const s=state.kernelSelection;
+    if(!options.quantities.includes(s.quantity))s.quantity=options.quantities[0];
+    if(!options.channels.includes(s.channel))s.channel=options.channels[0];
+    if(!options.observations[s.channel].includes(Number(s.observation)))s.observation=options.observations[s.channel][0];
+    for(const [id,values,selected] of [
+      ['kernel-quantity',options.quantities,s.quantity],
+      ['kernel-channel',options.channels,s.channel],
+      ['kernel-observation',options.observations[s.channel].map(String),String(s.observation)]]){
+      const el=$(id);el.replaceChildren();
+      for(const value of values)el.add(new Option(value,value));
+      el.value=selected;
+    }
+    $('kernel-controls').hidden=false;
+  }
+  function kernelQuery() {
+    const s=state.kernelSelection;
+    return new URLSearchParams({quantity:s.quantity,channel:s.channel,observation:String(s.observation)});
+  }
   async function renderMetric() {
     if(state.view!=='plots'||state.section!=='simulation') return;
     const ticket=++state.plotRequest;
@@ -251,6 +368,7 @@
     $$('#metric-tabs button').forEach(el=>el.classList.toggle('selected',el.dataset.metric===metric));
     updatePlotModeButton();
     const uid=state.active;
+    $('kernel-controls').hidden=true;
     if(!uid) {
       if(metric==='kernels'||metric==='atmosphere'){
         if(typeof Plotly!=='undefined')Plotly.purge('plot');
@@ -279,7 +397,14 @@
         'Simulation '+run.status+' ('+(run.stage||'starting')+'). Results will appear automatically.';
       return;
     }
-    const title=metric==='kernels'?'Temperature Sensitivity · Kernel':
+    if(metric==='kernels' && run.parameters.kernel){
+      try {
+        const options=await loadKernelOptions(uid);
+        if(ticket!==state.plotRequest||uid!==state.active||metric!==state.metric)return;
+        paintKernelControls(options);
+      } catch(e) {if(ticket===state.plotRequest)$('plot').textContent=e.message;return;}
+    }
+    const title=metric==='kernels'?`${state.kernelSelection.quantity || 'Temperature'} sensitivity · Kernel`:
       metric==='atmosphere'?'Atmospheric Profiles':
       metric==='transmittance'?'Transmittance · '+run.geometry:
       (run.parameters.output==='bbt'?'Brightness Temperature':'Radiance')+' · '+run.geometry;
@@ -296,13 +421,9 @@
     }
     try {
       if(metric==='kernels') {
-        const info=await api(`/api/runs/${uid}/kernel`);
+        const info=await api(`/api/runs/${uid}/kernel?${kernelQuery()}`);
         if(ticket!==state.plotRequest||uid!==state.active||metric!==state.metric) return;
-        const pal=chartColors();
-        if($('plot').querySelector('img'))$('plot').replaceChildren();
-        Plotly.react('plot',[{type:'heatmap',x:info.x,y:info.y,z:info.z,colorscale:'Teal',colorbar:{title:'Sensitivity'}}],
-          {...pal,xaxis:{...pal.xaxis,title:info.xlabel},yaxis:{...pal.yaxis,title:info.ylabel},margin:{l:65,b:48,t:10,r:10}},
-          {responsive:true,displaylogo:false});
+        drawLine('plot',info,title);
       } else if(metric==='atmosphere') {
         const data=await api(`/api/runs/${uid}/chart/atmosphere`);
         if(ticket!==state.plotRequest||uid!==state.active||metric!==state.metric) return;
@@ -325,9 +446,36 @@
   function drawAtmosphericChart(id, data) {
     if(id==='plot' && $('plot').querySelector('img')) $('plot').replaceChildren();
     const palette=chartColors();
-    const lines=data.traces.map((t,i)=>({type:'scatter',mode:'lines',x:t.x,y:t.y,name:t.name,line:{width:2.5,color:colors[i%colors.length]}}));
-    Plotly.react(id,lines,{...palette,xaxis:{...palette.xaxis,title:'Atmospheric value (mixed units)'},yaxis:{...palette.yaxis,title:'Altitude (km)'},
-      margin:{l:57,r:12,t:24,b:53},legend:{orientation:'h',y:1.15,font:{size:10}}},{responsive:true,displaylogo:false});
+    const axes={temperature:'x',pressure:'x2',gas:'x3'};
+    const allPositive=traces=>traces.length>0&&traces.every(t=>t.x.length>0&&t.x.every(v=>Number.isFinite(v)&&v>0));
+    const pressure=data.traces.filter(t=>t.type==='pressure');
+    const gases=data.traces.filter(t=>t.type==='gas');
+    const lines=data.traces.map((t,i)=>({
+      type:'scatter',mode:'lines',x:t.x,y:t.y,name:t.name,
+      xaxis:axes[t.type]||'x3',yaxis:'y',
+      showlegend:t.type==='gas',
+      line:{width:2.5,color:colors[t.type==='gas'?(i-2+colors.length)%colors.length:i%colors.length]},
+      hovertemplate:`${t.name}: %{x:.5g}<br>Altitude: %{y:.1f} km<extra></extra>`
+    }));
+    // Three independent horizontal axes share one altitude axis, like the saved PNG.
+    const layout={...palette,
+      xaxis:{...palette.xaxis,domain:[0,0.29],anchor:'y',title:{text:'Temperature (K)'},automargin:true},
+      xaxis2:{...palette.xaxis,domain:[0.355,0.645],anchor:'y',
+        type:allPositive(pressure)?'log':'linear',title:{text:'Pressure (hPa)'},automargin:true},
+      xaxis3:{...palette.xaxis,domain:[0.71,1],anchor:'y',
+        type:allPositive(gases)?'log':'linear',title:{text:'Mixing ratio (ppv)'},automargin:true},
+      yaxis:{...palette.yaxis,title:{text:'Altitude (km)'},automargin:true},
+      annotations:[
+        {x:0.145,text:'Temperature'},
+        {x:0.5,text:'Pressure'},
+        {x:0.855,text:'Selected gases'}
+      ].map(a=>({...a,y:1.12,xref:'paper',yref:'paper',showarrow:false,
+        font:{size:11,color:palette.font.color}})),
+      margin:{l:70,r:18,t:55,b:65},
+      legend:{x:0.72,y:1.01,xanchor:'left',yanchor:'top',font:{size:10},bgcolor:'rgba(0,0,0,0)'},
+      showlegend:gases.length>0,hovermode:'closest'
+    };
+    Plotly.react(id,lines,layout,{responsive:true,displaylogo:false,scrollZoom:true});
   }
   async function renderAtmosphere(){
     if(state.view!=='atmosphere') return;
@@ -424,6 +572,20 @@
     $$('.nav-item, .nav-submenu button').forEach(el=>el.onclick=()=>section(el.dataset.section));
     $$('.flow-step').forEach(el=>el.onclick=()=>flow(el.dataset.flow));
     $$('#geometry-options button').forEach(el=>el.onclick=()=>setGeometry(el.dataset.geometry));
+    $('climatology-select').onchange=()=>{
+      if($('climatology-select').value!=='built_in' && $('atmosphere-file').files.length){
+        $('atmosphere-file').value='';
+        toast('Custom atmosphere cleared: JuMACS generation and .tab upload are alternative inputs.');
+      }
+      updateClimatologySelection();
+    };
+    $('atmosphere-file').onchange=()=>{
+      if($('atmosphere-file').files.length && $('climatology-select').value!=='built_in'){
+        $('climatology-select').value='built_in';
+        toast('Switched to built-in selection: the custom .tab atmosphere takes precedence.');
+      }
+      updateClimatologySelection();
+    };
     $('dataset-select').onchange=()=>{state.dataset=$('dataset-select').value;resetSelections();paintSetup();};
     $('basic-mode').onclick=()=>{$('advanced-fields').hidden=true;$('basic-mode').classList.add('selected');$('advanced-mode').classList.remove('selected');};
     $('advanced-mode').onclick=()=>{$('advanced-fields').hidden=false;$('advanced-mode').classList.add('selected');$('basic-mode').classList.remove('selected');};
@@ -442,8 +604,18 @@
         if(v.gases?.length)state.gases=v.gases.filter(g=>allGases(currentDataset()).includes(g));
         if(v.channels?.length)state.channels=v.channels.map(Number).map(n=>n.toFixed(4)).filter(c=>currentDataset().channels[c]);
         if(v.output){state.output=v.output;$$('input[name="output"]').forEach(el=>el.checked=el.value===v.output);}
+        if(v.formod!==undefined && ['0','1'].includes(String(v.formod)))$('formod-select').value=String(v.formod);
         if(v.rayds)$('rayds').value=v.rayds;if(v.raydz)$('raydz').value=v.raydz;
         if(v.refrac)$('refrac').checked=v.refrac!=='0';
+        if(v.geometry_params)for(const [key,value] of Object.entries(v.geometry_params)){
+          if(key in geometryValues[state.geometry]) geometryValues[state.geometry][key]=value;
+        }
+        if(v.clim_params)for(const [key,value] of Object.entries(v.clim_params)){
+          if(key==='CLIM_ZSURF')$('clim-zsurf').checked=value==='1';
+          else if(key in climValues)climValues[key]=value;
+        }
+        // Imported CLIM_FILE paths are never used; choose sources from the dropdown.
+        renderClimatologyFields();
         paintSetup();toast('Supported values imported. Review the selected dataset and gas/channel compatibility.');
       }catch(e){toast(e.message,true);}
     };
@@ -452,6 +624,9 @@
     $('log-step').onchange=renderLogs;
     $('copy-ctl').onclick=()=>navigator.clipboard?.writeText($('config-text').textContent).then(()=>toast('Configuration copied.')).catch(()=>toast('Clipboard access unavailable.',true));
     $('chart-interactive').onclick=()=>{state.plotMode=state.plotMode==='interactive'?'image':'interactive';renderMetric();};
+    $('kernel-quantity').onchange=e=>{state.kernelSelection.quantity=e.target.value;renderMetric();};
+    $('kernel-channel').onchange=e=>{state.kernelSelection.channel=e.target.value;renderMetric();};
+    $('kernel-observation').onchange=e=>{state.kernelSelection.observation=Number(e.target.value);renderMetric();};
     $('chart-expand').onclick=()=>{const el=$('plot');if(el.requestFullscreen)el.requestFullscreen().catch(()=>toast('Fullscreen unavailable.',true));};
     $('chart-download').onclick=()=>{
       if(state.active){
@@ -467,7 +642,7 @@
     $$('input[name="output"]').forEach(el=>el.addEventListener('change',()=>{state.output=el.value;}));
   }
   async function init(){
-    bind();theme(localStorage.getItem('jurassic-theme')==='dark'?'dark':'light');
+    bind();renderClimatologyFields();updateClimatologySelection();theme(localStorage.getItem('jurassic-theme')==='dark'?'dark':'light');
     try {await loadCatalog();await refreshSystem();await refreshHistory();}
     catch(e){toast(e.message,true);}
     if(Object.keys(state.catalog).length){setGeometry('nadir');}else{text('compatibility-note','No tables found. Check the upstream tests/data directory.');}

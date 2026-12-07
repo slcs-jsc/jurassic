@@ -32,7 +32,7 @@ button:disabled {opacity:.43; cursor:not-allowed}
 a {color:inherit; text-decoration:none}
 a:hover {color:var(--accent2)}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {outline:2px solid var(--focus);outline-offset:3px}
-svg:not(.svg-icons) {height:20px;width:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+svg:not(.svg-icons):not(#plot svg):not(#atmosphere-plot svg):not(#compare-plot svg) {height:20px;width:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
 .svg-icons {position:absolute;width:0;height:0;overflow:hidden}
 [hidden] {display:none!important}
 .neo-raised {background:var(--panel);box-shadow:10px 10px 22px var(--shadow-lo),-10px -10px 22px var(--shadow-hi);border:1px solid var(--border)}
@@ -221,3 +221,17 @@ tr:hover td{background:color-mix(in srgb,var(--accent) 8%,transparent)}
 .chart-mode-btn[aria-pressed="true"]{background:var(--accent);color:#09283b}
 
 #plot.js-plotly-plot{display:block}
+
+/* Scientific Jacobian selectors; keep styling independent of Plotly's SVGs. */
+.kernel-controls {display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:8px 10px 14px}
+.kernel-controls label {display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px;font-weight:650}
+.kernel-controls select {max-width:195px;min-width:100px;border:1px solid var(--border);border-radius:11px;
+  padding:7px 10px;color:var(--text);background:var(--surface)}
+
+/* Geometry configuration: compact two-column layout in Advanced Mode. */
+.geometry-advanced {border-bottom:1px solid var(--border);padding-bottom:11px;margin-bottom:15px}
+.geometry-parameter-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px}
+.geometry-parameter-grid label {min-width:0;margin-bottom:4px}
+.geometry-parameter-grid input {min-width:0}
+.geometry-advanced #geometry-count {margin:9px 0 0}
+@media (max-width:480px) {.geometry-parameter-grid {grid-template-columns:1fr}}

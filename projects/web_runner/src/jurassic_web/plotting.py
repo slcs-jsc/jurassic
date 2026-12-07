@@ -9,9 +9,8 @@ import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.colors import TwoSlopeNorm
 
-from .parsers import chart, atmospheric_chart, kernel_heatmap
+from .parsers import chart, atmospheric_chart, kernel_profile
 
 COLORS = ("#12bec8", "#8656e8", "#ef8c47", "#49aa76", "#eb5690", "#156fae")
 
@@ -50,7 +49,7 @@ def render_chart(source, params, metric, output, theme="light"):
     fig, ax = plt.subplots(figsize=(10, 5.2), dpi=150)
     fg = _style(fig, (ax,), theme)
     for i, trace in enumerate(info["traces"]):
-        ax.plot(info["x"], trace["y"], label=trace["name"], linewidth=2.3,
+        ax.plot(trace.get("x", info["x"]), trace["y"], label=trace["name"], linewidth=2.3,
                 color=COLORS[i % len(COLORS)])
     ax.set(xlabel=info["xlabel"], ylabel=info["ylabel"])
     ax.set_title(f"JURASSIC · {params['geometry'].title()} · " +
@@ -89,30 +88,19 @@ def render_atmosphere(source, gases, output, theme="light"):
     _save(fig, output)
 
 
-def render_kernel(source, output, theme="light"):
-    """Render a sampled temperature Jacobian heatmap from an existing kernel.tab."""
-    data = kernel_heatmap(source, "TEMPERATURE", max_rows=110, max_altitudes=150)
-    z = np.array([[np.nan if v is None else float(v) for v in row] for row in data["z"]])
-    finite = z[np.isfinite(z)]
-    if finite.size == 0:
-        raise ValueError("Kernel contains no finite temperature sensitivities")
-    magnitude = float(np.max(np.abs(finite))) or 1.0
-    cmap = plt.get_cmap("coolwarm").copy()
-    cmap.set_bad("#78879a" if theme == "dark" else "#ecf2f9")
-    fig, ax = plt.subplots(figsize=(10, 5.2), dpi=150)
+def render_kernel(source, output, theme="light", *, quantity="TEMPERATURE", channel=None,
+                  observation=None, output_mode="radiance"):
+    """Plot the chosen Jacobian as a vertical line profile (no scientific recalculation)."""
+    info = kernel_profile(source, quantity, channel, observation, output_mode)
+    fig, ax = plt.subplots(figsize=(8, 6), dpi=150)
     fg = _style(fig, (ax,), theme)
-    x0, x1 = float(data["x"][0]), float(data["x"][-1])
-    y0, y1 = int(data["y"][0]), int(data["y"][-1])
-    if x0 == x1: x0 -= 0.5; x1 += 0.5
-    if y0 == y1: y0 -= 0.5; y1 += 0.5
-    im = ax.imshow(np.ma.masked_invalid(z), origin="lower", aspect="auto", interpolation="nearest",
-                   extent=(x0, x1, y0, y1), cmap=cmap,
-                   norm=TwoSlopeNorm(vmin=-magnitude, vcenter=0, vmax=magnitude))
-    ax.set(xlabel="Altitude (km)", ylabel="Measurement index",
-           title="Temperature sensitivity · first 110 measurement indices")
-    cbar = fig.colorbar(im, ax=ax, fraction=0.047, pad=0.025)
-    cbar.set_label("Jacobian element", color=fg)
-    cbar.ax.tick_params(colors=fg)
-    cbar.outline.set_edgecolor(fg)
+    for i, trace in enumerate(info["traces"]):
+        ax.plot(trace["x"], trace["y"], linewidth=2.3,
+                color=COLORS[i % len(COLORS)], label=trace["name"])
+    ax.axvline(0, color=fg, alpha=0.28, linewidth=1)
+    ax.set(xlabel=info["xlabel"], ylabel=info["ylabel"],
+           title=f"JURASSIC · {info['quantity']} sensitivity")
+    leg = ax.legend(fontsize=9, facecolor=fig.get_facecolor(), framealpha=0.86)
+    for label in leg.get_texts(): label.set_color(fg)
     fig.tight_layout()
     _save(fig, output)

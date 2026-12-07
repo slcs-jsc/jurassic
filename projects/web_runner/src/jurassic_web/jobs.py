@@ -121,7 +121,8 @@ class RunQueue:
                         render_atmosphere(run_dir / "atm.tab", params["gases"],
                                           run_dir / "plots" / "atmosphere.png")
                     else:
-                        render_kernel(run_dir / "kernel.tab", run_dir / "plots" / "kernels.png")
+                        render_kernel(run_dir / "kernel.tab", run_dir / "plots" / "kernels.png",
+                                      output_mode=params.get("output", "radiance"))
                 except Exception as exc:
                     with (logs_dir / "plotting.log").open("a") as report:
                         report.write(f"{metric}: {exc}\n")

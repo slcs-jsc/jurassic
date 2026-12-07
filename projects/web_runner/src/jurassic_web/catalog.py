@@ -3,7 +3,12 @@ from __future__ import annotations
 import json
 import math
 import re
+import subprocess
+from functools import lru_cache
 from pathlib import Path
+
+NETCDF_NAME = re.compile(r"^(?P<family>[A-Za-z][A-Za-z0-9_-]{0,40})_(?P<gas>[A-Za-z][A-Za-z0-9]{0,15})\.nc$")
+NETCDF_CHANNEL = re.compile(r"^\s*ubyte\s+tbl_([0-9]{3,5}\.[0-9]{4})\(", re.MULTILINE)
 
 NAME = re.compile(r"^(?P<family>[a-zA-Z][a-zA-Z0-9-]{0,30})_(?P<channel>[0-9]{3,5}\.[0-9]{4})(?:_(?P<gas>[A-Za-z][A-Za-z0-9]{0,15}))?\.(?P<ext>tab|filt)$")
 
@@ -38,6 +43,57 @@ def scan_family(folder, family, source="Built-in"):
     return {"id": family, "label": family.title(), "source": source, "channels": channels, "prefix": str((folder / family).resolve())}
 
 
+
+@lru_cache(maxsize=256)
+def _netcdf_channels_cached(filename, size, mtime_ns):
+    """Inspect the NetCDF header only; never load the packed spectral data."""
+    try:
+        result = subprocess.run(
+            ["ncdump", "-h", filename], capture_output=True, text=True,
+            timeout=15, check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return ()
+    if result.returncode != 0:
+        return ()
+    return tuple(sorted(set(NETCDF_CHANNEL.findall(result.stdout)), key=float))
+
+
+def _netcdf_channels(path):
+    stat = path.stat()
+    return _netcdf_channels_cached(str(path), stat.st_size, stat.st_mtime_ns)
+
+
+def scan_netcdf_family(folder, family, quality):
+    """Discover channel/gas pairs from a read-only NetCDF lookup-table family."""
+    # The directory family includes resolution (tria_1cm), but JURASSIC's
+    # TBLBASE is the actual filename prefix (tria_CCl4.nc -> tria).
+    files = []
+    for path in sorted(folder.glob("*.nc")):
+        match = NETCDF_NAME.fullmatch(path.name)
+        if match and path.is_file():
+            files.append((path, match))
+    prefixes = {match["family"] for _, match in files}
+    if len(prefixes) != 1:
+        return None  # Do not silently mix incompatible filename prefixes.
+    prefix = prefixes.pop()
+    channels = {}
+    for path, match in files:
+        for channel in _netcdf_channels(path):
+            # Packed NetCDF tables are self-contained: no separate .filt file.
+            item = channels.setdefault(channel, {"gases": {}, "filter": True})
+            item["gases"][match["gas"]] = {"data": True, "bytes": path.stat().st_size}
+    if not channels:
+        return None
+    dataset_id = f"external-{family}-{quality}"
+    return {
+        "id": dataset_id, "label": f"{family} / {quality} (external NetCDF)",
+        "source": "External NetCDF", "format": 3, "channels": channels,
+        "prefix": str((folder / prefix).resolve()),
+        "filter_embedded": True,
+    }
+
+
 def datasets(app):
     root = Path(app.config["JURASSIC_ROOT"])
     builtins = root / "tests" / "data"
@@ -48,6 +104,21 @@ def datasets(app):
             if m and m["family"] not in output:
                 fam = m["family"]
                 output[fam] = scan_family(builtins, fam)
+    # Optional administrator-configured lookup data directory, independent of
+    # temporary run outputs. No arbitrary browser-provided filesystem paths.
+    external_root = app.config.get("JURASSIC_LUT_ROOT")
+    if external_root:
+        root_dir = Path(external_root).resolve()
+        if root_dir.is_dir():
+            for family_dir in sorted(root_dir.iterdir()):
+                if not family_dir.is_dir() or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_-]{0,30}", family_dir.name):
+                    continue
+                for quality_dir in sorted(family_dir.glob("nc_*")):
+                    if not quality_dir.is_dir() or not re.fullmatch(r"nc_1e-\d+", quality_dir.name):
+                        continue
+                    ds = scan_netcdf_family(quality_dir, family_dir.name, quality_dir.name)
+                    if ds is not None:
+                        output[ds["id"]] = ds
     manifests = Path(app.config["INSTANCE_DIR"]) / "datasets"
     if manifests.exists():
         for manifest in sorted(manifests.glob("*/manifest.json")):
