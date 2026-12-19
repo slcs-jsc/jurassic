@@ -4,7 +4,7 @@ The Juelich Rapid Spectral Simulation Code (JURASSIC) is a fast
 infrared radiative transfer model for the analysis of atmospheric
 remote sensing measurements.
 
-![logo](https://github.com/slcs-jsc/jurassic/blob/HEAD/docs/logo/JURASSIC_320px.png)
+![logo](docs/logo/JURASSIC_320px.png)
 
 [![release (latest by date)](https://img.shields.io/github/v/release/slcs-jsc/jurassic)](https://github.com/slcs-jsc/jurassic/releases)
 [![commits since latest release (by SemVer)](https://img.shields.io/github/commits-since/slcs-jsc/jurassic/latest)](https://github.com/slcs-jsc/jurassic/commits/HEAD)

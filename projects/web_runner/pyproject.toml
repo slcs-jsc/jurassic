@@ -21,7 +21,7 @@ jurassic-web = "jurassic_web.__main__:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-jurassic_web = ["templates/*.html", "static/css/*.css", "static/js/*.js", "static/vendor/*.js", "static/*.svg", "static/*.json"]
+jurassic_web = ["templates/*.html", "static/css/*.css", "static/js/*.js", "static/vendor/*.js", "static/*.png", "static/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

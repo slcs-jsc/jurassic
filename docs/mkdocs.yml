@@ -5,6 +5,7 @@ docs_dir: manual
 theme:
   name: material
   logo: img/JURASSIC_320px.png
+  favicon: img/JURASSIC_320px.png
 
 markdown_extensions:
   - admonition
